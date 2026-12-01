@@ -1,6 +1,7 @@
 import MatrixRain from './components/MatrixRain';
 import ScrollProgress from './components/ScrollProgress';
 import Landing from './pages/Landing';
+import Plan from './pages/Plan';
 import Success from './pages/Success';
 
 export default function App() {
@@ -10,7 +11,7 @@ export default function App() {
       <MatrixRain />
       <div className="vignette" aria-hidden />
       <ScrollProgress />
-      {path === '/success' ? <Success /> : <Landing />}
+      {path === '/success' ? <Success /> : path === '/plan' ? <Plan /> : <Landing />}
     </>
   );
 }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CONSCIOUSNESS, MISSION, PERSONAL_YEAR, calculate, defaultTargetYear, parseDate, type SuicaiCalc } from '../../shared/suicai';
-import { PRICE_LABEL, loadSessionId, paymentUrl } from '../api';
+import { PLANNER_PRICE, PRICE_LABEL, loadLastSession, paymentUrl } from '../api';
 import { MatrixGrid, Medallions } from '../components/NumbersView';
 import Seal from '../components/Seal';
 import { useReveal } from '../components/useReveal';
@@ -107,7 +107,7 @@ const FAQ = [
 
 export default function Landing() {
   useReveal();
-  const hasAccess = useMemo(() => !!loadSessionId(), []);
+  const hasAccess = useMemo(() => !!loadLastSession(), []);
   const [parallax, setParallax] = useState(0);
   const [nearPrice, setNearPrice] = useState(false);
   useEffect(() => {
@@ -126,7 +126,7 @@ export default function Landing() {
     <main>
       {hasAccess && (
         <a className="resume no-print" href="/success">
-          У вас есть оплаченные разборы → <b>продолжить</b>
+          Ваши разборы и планы → <b>открыть</b>
         </a>
       )}
 
@@ -223,6 +223,18 @@ export default function Landing() {
           <PayButton />
           <p className="small muted">Безопасная оплата через Stripe</p>
         </div>
+      </section>
+
+      <section className="section" id="route">
+        <a className="card route-teaser" href="/plan" data-reveal>
+          <span className="route-icon" aria-hidden>⚓︎</span>
+          <span>
+            <span className="eyebrow">Новое · Маршрут к цели {YEAR}</span>
+            <b>Почему цели на Новый год не сбываются — и как проложить свой курс</b>
+            <span className="muted">Персональный план на год: цель, 4 квартальных маяка и 12 месяцев шагов с учётом вашего кода. PDF для печати — {PLANNER_PRICE}.</span>
+            <span className="route-more">Читать →</span>
+          </span>
+        </a>
       </section>
 
       <section className="section" id="faq">

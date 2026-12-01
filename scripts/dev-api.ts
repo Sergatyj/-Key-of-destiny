@@ -9,11 +9,14 @@ if (existsSync('.env.local')) {
   }
 }
 
+process.env.SITE_URL ||= 'http://localhost:3000';
+
 const routes: Record<string, () => Promise<any>> = {
   '/api/session': () => import('../api/session.ts'),
   '/api/report': () => import('../api/report.ts'),
   '/api/pdf': () => import('../api/pdf.ts'),
   '/api/email': () => import('../api/email.ts'),
+  '/api/planner': () => import('../api/planner.ts'),
 };
 
 createServer(async (req, res: any) => {

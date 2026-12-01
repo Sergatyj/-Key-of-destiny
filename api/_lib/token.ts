@@ -1,39 +1,42 @@
-// Подписанный «токен отчёта»: позволяет скачать PDF / отправить письмо
-// только для отчёта, который действительно сгенерировал наш сервер.
+// Подписанный токен документа (разбор или планер): скачать PDF / отправить письмо можно
+// только для документа, который действительно сгенерировал наш сервер. Срок действия — 1 год.
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import type { Report } from '../../shared/report.js';
+import { demoEnabled } from './stripe.js';
 
 function secret(): string {
-  const s = process.env.REPORT_SIGNING_SECRET || process.env.STRIPE_SECRET_KEY;
-  if (!s) {
-    if (process.env.DEMO_MODE === 'true') return 'demo-secret';
-    throw new Error('Нет REPORT_SIGNING_SECRET');
-  }
-  return s;
+  const s = process.env.REPORT_SIGNING_SECRET;
+  if (s && s.length >= 32) return s;
+  if (demoEnabled()) return 'demo-secret-demo-secret-demo-secret';
+  throw new Error('REPORT_SIGNING_SECRET не задан или короче 32 символов');
 }
 
-const b64 = (s: string) => Buffer.from(s, 'utf8').toString('base64url');
 const sign = (data: string) => createHmac('sha256', secret()).update(data).digest('base64url');
+const TTL_MS = 365 * 24 * 3600 * 1000;
 
-export interface TokenPayload {
+export interface TokenPayload<T = unknown> {
   sessionId: string;
-  report: Report;
+  type: 'report' | 'planner';
+  doc: T;
+  exp: number;
 }
 
-export function makeToken(p: TokenPayload): string {
-  const data = b64(JSON.stringify(p));
+export function makeToken<T>(p: Omit<TokenPayload<T>, 'exp'>): string {
+  const data = Buffer.from(JSON.stringify({ ...p, exp: Date.now() + TTL_MS }), 'utf8').toString('base64url');
   return `${data}.${sign(data)}`;
 }
 
-export function readToken(token: unknown): TokenPayload | null {
-  if (typeof token !== 'string' || token.length > 300_000) return null;
-  const [data, sig] = token.split('.');
-  if (!data || !sig) return null;
+export function readToken(token: unknown): TokenPayload<any> | null {
+  if (typeof token !== 'string' || token.length > 400_000) return null;
+  const [data, sig, extra] = token.split('.');
+  if (!data || !sig || extra !== undefined) return null;
   const expected = Buffer.from(sign(data));
   const got = Buffer.from(sig);
   if (expected.length !== got.length || !timingSafeEqual(expected, got)) return null;
   try {
-    return JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
+    const p = JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
+    if (!p || typeof p.exp !== 'number' || p.exp < Date.now()) return null;
+    if (p.type !== 'report' && p.type !== 'planner') return null;
+    return p;
   } catch {
     return null;
   }

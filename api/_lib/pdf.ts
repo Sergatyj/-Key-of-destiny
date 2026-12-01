@@ -21,10 +21,10 @@ function getPrinter() {
   return printer;
 }
 
-const GOLD = '#9a7328';
-const DARK = '#2b2116';
-const INK = '#3d3123';
-const PAPER = '#f7f0e1';
+export const GOLD = '#9a7328';
+export const DARK = '#2b2116';
+export const INK = '#3d3123';
+export const PAPER = '#f7f0e1';
 
 function medallion(value: number, label: string, sub: string): Content {
   return {
@@ -152,9 +152,23 @@ export function buildDoc(r: Report): TDocumentDefinitions {
   };
 }
 
+export const pageBackground = (_page: number, size: any): any => ({
+  canvas: [
+    { type: 'rect', x: 0, y: 0, w: size.width, h: size.height, color: PAPER },
+    { type: 'rect', x: 18, y: 18, w: size.width - 36, h: size.height - 36, lineWidth: 1.6, lineColor: GOLD },
+    { type: 'rect', x: 24, y: 24, w: size.width - 48, h: size.height - 48, lineWidth: 0.5, lineColor: GOLD },
+  ],
+});
+
+export const sealImage = `data:image/png;base64,${A.Seal}`;
+
 export function renderPdf(r: Report): Promise<Buffer> {
+  return renderDoc(buildDoc(r));
+}
+
+export function renderDoc(def: TDocumentDefinitions): Promise<Buffer> {
   return new Promise((resolve, reject) => {
-    const doc = getPrinter().createPdfKitDocument(buildDoc(r));
+    const doc = getPrinter().createPdfKitDocument(def);
     const chunks: Buffer[] = [];
     doc.on('data', (c: Buffer) => chunks.push(c));
     doc.on('end', () => resolve(Buffer.concat(chunks)));

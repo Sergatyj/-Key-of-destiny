@@ -1,13 +1,20 @@
 // Проверка оплаты через Stripe без SDK и без базы данных.
-// Счётчик использованных разборов хранится в metadata платежа (PaymentIntent).
+// Счётчики использования хранятся в metadata платежа (PaymentIntent).
+// Нужен ограниченный ключ (rk_live_…) с правами: Checkout Sessions — Read, PaymentIntents — Write.
 
 const API = 'https://api.stripe.com/v1';
 
-export const REPORTS_PER_PAYMENT = Number(process.env.REPORTS_PER_PAYMENT || 2);
+export type Product = 'reports' | 'planner';
+
+export const LIMITS: Record<Product, number> = {
+  reports: Number(process.env.REPORTS_PER_PAYMENT || 2),
+  planner: Number(process.env.PLANNERS_PER_PAYMENT || 1),
+};
 export const EMAILS_PER_PAYMENT = Number(process.env.EMAILS_PER_PAYMENT || 10);
 
 export interface PaidSession {
   sessionId: string;
+  product: Product;
   paymentIntentId: string | null;
   used: number;
   emails: number;
@@ -17,57 +24,83 @@ export interface PaidSession {
 }
 
 export class HttpError extends Error {
-  constructor(public status: number, message: string) {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
     super(message);
   }
 }
 
-const demoEnabled = () => process.env.DEMO_MODE === 'true';
-// Демо-режим только для проверки — память процесса, без оплаты.
-const demoState = { used: 0, emails: 0 };
+/** Демо-режим (оплата не нужна) работает только локально, в продакшене Vercel он заблокирован. */
+export const demoEnabled = () => process.env.DEMO_MODE === 'true' && process.env.VERCEL_ENV !== 'production';
+const demoState: Record<string, { used: number; emails: number }> = {};
 
 async function stripe(path: string, init?: { method?: string; form?: Record<string, string> }) {
   const key = process.env.STRIPE_SECRET_KEY;
-  if (!key) throw new HttpError(500, 'Оплата не настроена: нет STRIPE_SECRET_KEY');
+  if (!key) throw new HttpError(500, 'Оплата не настроена');
   const res = await fetch(`${API}${path}`, {
     method: init?.method || 'GET',
     headers: {
       Authorization: `Bearer ${key}`,
+      'Stripe-Version': '2024-06-20',
       ...(init?.form ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}),
     },
     body: init?.form ? new URLSearchParams(init.form).toString() : undefined,
+    signal: AbortSignal.timeout(15_000),
   });
-  const data: any = await res.json();
+  const data: any = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 404) throw new HttpError(404, 'Платёж не найден');
-    throw new HttpError(502, `Stripe: ${data?.error?.message || res.status}`);
+    console.error('Stripe error', res.status, data?.error?.type, data?.error?.code);
+    throw new HttpError(502, 'Не удалось проверить оплату, попробуйте через минуту');
   }
   return data;
 }
 
 export function isValidSessionId(id: unknown): id is string {
-  return typeof id === 'string' && (/^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(id) || (demoEnabled() && id === 'demo'));
+  if (typeof id !== 'string') return false;
+  if (demoEnabled() && /^demo(-planner)?$/.test(id)) return true;
+  return /^cs_(test|live)_[A-Za-z0-9]{10,250}$/.test(id);
+}
+
+/** Определяем, за что заплатили: по ID ссылки оплаты, иначе по сумме. */
+function productOf(s: any): Product | null {
+  const reportLink = process.env.STRIPE_PAYMENT_LINK_ID;
+  const plannerLink = process.env.STRIPE_PLANNER_LINK_ID;
+  if (reportLink || plannerLink) {
+    if (reportLink && s.payment_link === reportLink) return 'reports';
+    if (plannerLink && s.payment_link === plannerLink) return 'planner';
+    return null;
+  }
+  const amount = Number(s.amount_total);
+  if (amount === Number(process.env.REPORTS_PRICE_CENTS || 500)) return 'reports';
+  if (amount === Number(process.env.PLANNER_PRICE_CENTS || 990)) return 'planner';
+  return null;
 }
 
 export async function getPaidSession(sessionId: unknown): Promise<PaidSession> {
   if (!isValidSessionId(sessionId)) throw new HttpError(400, 'Неверный идентификатор оплаты');
-  if (sessionId === 'demo') {
-    return { sessionId, paymentIntentId: null, used: demoState.used, emails: demoState.emails, limit: REPORTS_PER_PAYMENT, customerEmail: null, demo: true };
+  if (sessionId.startsWith('demo')) {
+    const product: Product = sessionId === 'demo-planner' ? 'planner' : 'reports';
+    const st = (demoState[sessionId] ??= { used: 0, emails: 0 });
+    return { sessionId, product, paymentIntentId: null, used: st.used, emails: st.emails, limit: LIMITS[product], customerEmail: null, demo: true };
   }
   const s = await stripe(`/checkout/sessions/${encodeURIComponent(sessionId)}?expand[]=payment_intent`);
-  if (s.payment_status !== 'paid') throw new HttpError(402, 'Оплата ещё не подтверждена');
-  const linkId = process.env.STRIPE_PAYMENT_LINK_ID;
-  if (linkId && s.payment_link !== linkId) throw new HttpError(403, 'Этот платёж не относится к сервису «Код судьбы»');
+  if (s.status !== 'complete' || s.payment_status !== 'paid') throw new HttpError(402, 'Оплата ещё не подтверждена');
+  const product = productOf(s);
+  if (!product) throw new HttpError(403, 'Этот платёж не относится к сервису «Код судьбы»');
   const pi = s.payment_intent;
-  if (!pi || typeof pi !== 'object') throw new HttpError(500, 'У платежа нет PaymentIntent');
-  if (pi.status === 'canceled' || (pi.amount_received ?? 0) <= 0) throw new HttpError(402, 'Платёж не завершён');
+  if (!pi || typeof pi !== 'object' || pi.status !== 'succeeded') throw new HttpError(402, 'Платёж не завершён');
   const md = pi.metadata || {};
+  if (md.kod_blocked === 'true') throw new HttpError(403, 'Доступ по этой оплате закрыт');
   return {
     sessionId,
+    product,
     paymentIntentId: pi.id,
     used: Number(md.kod_used || 0),
     emails: Number(md.kod_emails || 0),
-    limit: Number(md.kod_limit || REPORTS_PER_PAYMENT),
+    limit: Number(md.kod_limit || LIMITS[product]),
     customerEmail: s.customer_details?.email || null,
     demo: false,
   };
@@ -75,12 +108,25 @@ export async function getPaidSession(sessionId: unknown): Promise<PaidSession> {
 
 export async function setCounters(p: PaidSession, patch: { used?: number; emails?: number }) {
   if (p.demo) {
-    if (patch.used !== undefined) demoState.used = patch.used;
-    if (patch.emails !== undefined) demoState.emails = patch.emails;
+    const st = (demoState[p.sessionId] ??= { used: 0, emails: 0 });
+    if (patch.used !== undefined) st.used = patch.used;
+    if (patch.emails !== undefined) st.emails = patch.emails;
     return;
   }
   const form: Record<string, string> = {};
   if (patch.used !== undefined) form['metadata[kod_used]'] = String(patch.used);
   if (patch.emails !== undefined) form['metadata[kod_emails]'] = String(patch.emails);
   await stripe(`/payment_intents/${p.paymentIntentId}`, { method: 'POST', form });
+}
+
+// Защита от двойного нажатия / параллельных запросов на одну оплату в пределах инстанса.
+const inFlight = new Set<string>();
+export async function withSessionLock<T>(sessionId: string, fn: () => Promise<T>): Promise<T> {
+  if (inFlight.has(sessionId)) throw new HttpError(409, 'Разбор уже готовится — дождитесь результата');
+  inFlight.add(sessionId);
+  try {
+    return await fn();
+  } finally {
+    inFlight.delete(sessionId);
+  }
 }

@@ -12,9 +12,11 @@
     "test": "tsx scripts/test-suicai.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
     "pdfmake": "^0.2.20",
     "react": "^19.1.1",
-    "react-dom": "^19.1.1"
+    "react-dom": "^19.1.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
