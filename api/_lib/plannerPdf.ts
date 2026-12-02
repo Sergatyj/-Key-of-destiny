@@ -63,12 +63,12 @@ export function buildPlannerDoc(p: Planner): TDocumentDefinitions {
     { text: p.input.name, font: 'Cormorant', bold: true, fontSize: 22, color: GOLD, alignment: 'center' },
     { text: `Дата рождения ${formatDateRu(p.input.birthDate)} · персональный год ${p.calc.personalYear} — ${PERSONAL_YEAR[p.calc.personalYear].title.toLowerCase()}`, fontSize: 9.5, color: INK, alignment: 'center', margin: [0, 6, 0, 30] },
     { text: p.goalStatement, font: 'Cormorant', bold: true, fontSize: 18, italics: true, color: DARK, alignment: 'center', margin: [30, 0, 30, 0] },
-    { text: '«Капитан без проложенного курса никогда не приходит в свою гавань».', fontSize: 9, italics: true, color: GOLD, alignment: 'center', margin: [0, 60, 0, 0], pageBreak: 'after' },
+    { text: '«Капитан без проложенного курса никогда не приходит в свою гавань».', fontSize: 9, italics: true, color: GOLD, alignment: 'center', margin: [0, 60, 0, 0] },
   );
 
   // 2. Пункт назначения
   c.push(
-    h1('Пункт назначения'),
+    h1('Пункт назначения', { pageBreak: 'before' }),
     para('Метод: обратное планирование. Мы начали с результата 31 декабря и шли назад — к сегодняшнему дню. Так становится видно каждый шаг и каждое препятствие на пути.', { color: GOLD, fontSize: 9.5 }),
     rule(),
     label('Моя цель (SMART)'),
@@ -85,11 +85,10 @@ export function buildPlannerDoc(p: Planner): TDocumentDefinitions {
       para('Я, ____________________________, беру на себя обязательство идти по этому маршруту каждую неделю, даже когда трудно.'),
       { columns: [para('Подпись: ______________________'), para(`Дата: ____ . ____ . ${p.year}`)], margin: [0, 10, 0, 0] },
     ]),
-    { text: '', pageBreak: 'after' },
   );
 
   // 3. Карта маршрута
-  c.push(h1('Карта маршрута'), para('Четыре квартала и двенадцать вех. Отмечайте галочкой каждую достигнутую веху.', { color: GOLD, fontSize: 9.5 }), rule());
+  c.push(h1('Карта маршрута', { pageBreak: 'before' }), para('Четыре квартала и двенадцать вех. Отмечайте галочкой каждую достигнутую веху.', { color: GOLD, fontSize: 9.5 }), rule());
   c.push({
     table: {
       widths: ['*', '*'],
@@ -111,21 +110,21 @@ export function buildPlannerDoc(p: Planner): TDocumentDefinitions {
     },
     layout: { hLineColor: () => LIGHT, vLineWidth: () => 0, hLineWidth: (i: number) => (i === 0 ? 0 : 0.4), paddingTop: () => 4, paddingBottom: () => 4 },
     margin: [0, 8, 0, 0],
-    pageBreak: 'after',
   });
 
   // 4. Препятствия и ритуал
-  c.push(h1('Шторма на пути'), para('Метод WOOP: заранее назвать препятствие и решить, что вы сделаете, когда оно появится. Так срыв превращается в план.', { color: GOLD, fontSize: 9.5 }), rule());
-  p.obstacles.forEach((o) => c.push(box(o.obstacle, [para(o.ifThen)])));
+  c.push(h1('Шторма на пути', { pageBreak: 'before' }), para('Метод WOOP: заранее назвать препятствие и решить, что вы сделаете, когда оно появится. Так срыв превращается в план.', { color: GOLD, fontSize: 9.5 }), rule());
+  p.obstacles.forEach((o) => c.push(box(o.obstacle, [para(o.ifThen, { fontSize: 9.5, lineHeight: 1.3 })])));
   c.push(h2('Еженедельный ритуал капитана · 20 минут'));
   p.weeklyRitual.forEach((r) => c.push(checkbox(r)));
-  c.push({ text: `«${p.affirmation}»`, font: 'Cormorant', bold: true, italics: true, fontSize: 18, color: GOLD, alignment: 'center', margin: [0, 24, 0, 0], pageBreak: 'after' });
+  c.push({ text: `«${p.affirmation}»`, font: 'Cormorant', bold: true, italics: true, fontSize: 16, color: GOLD, alignment: 'center', margin: [0, 14, 0, 0] });
 
   // 5–16. Месяцы
   p.months.forEach((m, i) => {
     const n = personalMonth(p.calc, i);
     c.push(
       {
+        pageBreak: 'before',
         columns: [
           h1(m.month),
           { width: 'auto', stack: [{ text: String(n), font: 'Lora', bold: true, fontSize: 22, color: GOLD, alignment: 'right' }, { text: 'личный месяц', fontSize: 7, color: GOLD, alignment: 'right' }] },
@@ -136,10 +135,10 @@ export function buildPlannerDoc(p: Planner): TDocumentDefinitions {
       label('Веха — результат к концу месяца'),
       para(m.milestone, { bold: true }),
       label('Ключевые действия'),
-      ...m.actions.map(checkbox),
+      ...m.actions.slice(0, 5).map(checkbox),
       { columns: [{ stack: [label('Измеряем'), para(m.metric, { fontSize: 9.5 })] }, { stack: [label('Энергия месяца'), para(m.energy, { fontSize: 9.5 })] }], columnGap: 16 },
       label('Мои задачи по неделям'),
-      ...[1, 2, 3, 4, 5].map((w) => ({ columns: [{ width: 60, text: `Неделя ${w}`, fontSize: 9, color: GOLD, margin: [0, 6, 0, 0] }, { width: '*', stack: [lines(1, 16, W - 60)] }] }) as Content),
+      ...[1, 2, 3, 4].map((w) => ({ columns: [{ width: 60, text: `Неделя ${w}`, fontSize: 9, color: GOLD, margin: [0, 6, 0, 0] }, { width: '*', stack: [lines(1, 16, W - 60)] }] }) as Content),
       label('Трекер привычек'),
       habitTracker(),
       box('Итоги месяца', [
@@ -149,7 +148,6 @@ export function buildPlannerDoc(p: Planner): TDocumentDefinitions {
         lines(1, 16, W - 24),
         para('Прогресс к цели:  ____ %', { fontSize: 9.5 }),
       ]),
-      ...(i < 11 ? [{ text: '', pageBreak: 'after' } as Content] : []),
     );
   });
 

@@ -37,7 +37,7 @@ export default function Decoding({ mode = 'report' }: { mode?: 'report' | 'plann
       </div>
       <div className="decoding-code" aria-hidden>{code}</div>
       <p className="decoding-text">{steps[i]}</p>
-      <p className="muted small">{mode === 'planner' ? 'Обычно это занимает 1–2 минуты' : 'Обычно это занимает 20–60 секунд'}. Не закрывайте страницу.</p>
+      <p className="muted small">{mode === 'planner' ? 'Обычно это занимает 1–3 минуты' : 'Обычно это занимает до 1,5 минут'}. Не закрывайте страницу.</p>
     </div>
   );
 }

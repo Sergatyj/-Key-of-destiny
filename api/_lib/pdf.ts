@@ -124,8 +124,13 @@ export function buildDoc(r: Report): TDocumentDefinitions {
 
   content.push(
     { canvas: [{ type: 'line', x1: 140, y1: 0, x2: 355, y2: 0, lineWidth: 0.6, lineColor: GOLD }], margin: [0, 18, 0, 12] },
-    { text: `«${r.affirmation}»`, font: 'Cormorant', bold: true, fontSize: 18, italics: true, color: GOLD, alignment: 'center', margin: [20, 0, 20, 8] },
-    { text: 'Разбор носит информационно-развлекательный характер и не заменяет консультацию специалиста.', fontSize: 7.5, color: '#8c7b62', alignment: 'center', margin: [0, 14, 0, 0] },
+    {
+      unbreakable: true,
+      stack: [
+        { text: `«${r.affirmation}»`, font: 'Cormorant', bold: true, fontSize: 18, italics: true, color: GOLD, alignment: 'center', margin: [20, 0, 20, 8] },
+        { text: 'Разбор носит информационно-развлекательный характер и не заменяет консультацию специалиста.', fontSize: 7.5, color: '#8c7b62', alignment: 'center', margin: [0, 10, 0, 0] },
+      ],
+    },
   );
 
   return {
