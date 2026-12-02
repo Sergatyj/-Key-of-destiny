@@ -93,8 +93,8 @@ export function buildPlannerDoc(p: Planner): TDocumentDefinitions {
     table: {
       widths: ['*', '*'],
       body: [
-        [0, 1].map((i) => box(p.quarters[i].name, [para(p.quarters[i].milestone, { bold: true }), para(`Фокус: ${p.quarters[i].focus}`, { fontSize: 9, color: GOLD })])),
-        [2, 3].map((i) => box(p.quarters[i].name, [para(p.quarters[i].milestone, { bold: true }), para(`Фокус: ${p.quarters[i].focus}`, { fontSize: 9, color: GOLD })])),
+        [0, 1].map((i) => box(p.quarters[i].name, [para(p.quarters[i].milestone, { bold: true, fontSize: 9, lineHeight: 1.25 }), para(`Фокус: ${p.quarters[i].focus}`, { fontSize: 8, color: GOLD, lineHeight: 1.2 })])),
+        [2, 3].map((i) => box(p.quarters[i].name, [para(p.quarters[i].milestone, { bold: true, fontSize: 9, lineHeight: 1.25 }), para(`Фокус: ${p.quarters[i].focus}`, { fontSize: 8, color: GOLD, lineHeight: 1.2 })])),
       ],
     },
     layout: 'noBorders',
@@ -104,11 +104,11 @@ export function buildPlannerDoc(p: Planner): TDocumentDefinitions {
       widths: [14, 70, '*'],
       body: p.months.map((m) => [
         { canvas: [{ type: 'rect', x: 0, y: 3, w: 9, h: 9, lineWidth: 0.8, lineColor: GOLD }] },
-        { text: m.month, font: 'Cormorant', bold: true, fontSize: 13, color: DARK },
-        { text: m.milestone, fontSize: 9.5, color: INK, lineHeight: 1.25 },
+        { text: m.month, font: 'Cormorant', bold: true, fontSize: 12, color: DARK },
+        { text: m.milestone, fontSize: 8.5, color: INK, lineHeight: 1.2 },
       ]),
     },
-    layout: { hLineColor: () => LIGHT, vLineWidth: () => 0, hLineWidth: (i: number) => (i === 0 ? 0 : 0.4), paddingTop: () => 4, paddingBottom: () => 4 },
+    layout: { hLineColor: () => LIGHT, vLineWidth: () => 0, hLineWidth: (i: number) => (i === 0 ? 0 : 0.4), paddingTop: () => 2.5, paddingBottom: () => 2.5 },
     margin: [0, 8, 0, 0],
   });
 
