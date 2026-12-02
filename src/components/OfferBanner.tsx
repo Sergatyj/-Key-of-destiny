@@ -29,17 +29,18 @@ export function ValueCompare() {
   return (
     <div className="compare">
       <div className="compare-row">
-        <span>Стратегическая сессия с коучем: план на год</span>
-        <b>100–300 €</b>
-      </div>
-      <div className="compare-row">
-        <span>Пакет коучинга на несколько месяцев</span>
-        <b>от 500 €</b>
+        <span>Стратегическая сессия с коучем, где вам составят план на год</span>
+        <b>в среднем 250 €</b>
       </div>
       <div className="compare-row you">
-        <span>Ваш персональный планер «Маршрут к цели»</span>
+        <span>Ваш персональный планер «Маршрут к цели» — забрать прямо сейчас</span>
         <b>{PLANNER_PRICE}</b>
       </div>
+      <ul className="compare-gets">
+        <li>Подсказки, как пройти весь путь самостоятельно — шаг за шагом</li>
+        <li>Работающий инструмент: цель, 12 месяцев шагов и план на каждый срыв</li>
+        <li>Результат уже в {defaultTargetYear()} году, а не «когда-нибудь»</li>
+      </ul>
     </div>
   );
 }

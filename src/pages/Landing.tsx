@@ -251,7 +251,7 @@ export default function Landing() {
           <a className="btn btn-gold btn-lg" href="/plan">
             Как работает планер · {PLANNER_PRICE}
           </a>
-          <p className="small muted">Стратегическая сессия с коучем по плану на год стоит 100–300 €. Ваш планер — {PLANNER_PRICE}.</p>
+          <p className="small muted">Сессия с коучем по плану на год стоит в среднем 250 €. Ваш планер — {PLANNER_PRICE}, прямо сейчас.</p>
         </div>
       </section>
 
