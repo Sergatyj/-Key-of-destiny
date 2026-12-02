@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto';
 // Проверка оплаты через Stripe без SDK и без базы данных.
 // Счётчики использования хранятся в metadata платежа (PaymentIntent).
 // Нужен ограниченный ключ (rk_live_…) с правами: Checkout Sessions — Read, PaymentIntents — Write.
@@ -58,9 +59,24 @@ async function stripe(path: string, init?: { method?: string; form?: Record<stri
   return data;
 }
 
+/**
+ * Закрытый тестовый вход для владельца (без оплаты): работает, только если в Vercel задан
+ * TEST_ACCESS_CODE длиной от 32 символов. Ссылки: /success?session_id=test_<код> (разборы)
+ * и /success?session_id=testplanner_<код> (планер). После проверки переменную удалить.
+ */
+function isTestAccess(id: string): boolean {
+  const code = process.env.TEST_ACCESS_CODE || '';
+  const m = /^test(?:planner)?_([A-Za-z0-9]{32,128})$/.exec(id);
+  if (!m || code.length < 32 || !/^[A-Za-z0-9]+$/.test(code)) return false;
+  const a = Buffer.from(m[1]);
+  const b = Buffer.from(code);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
 export function isValidSessionId(id: unknown): id is string {
   if (typeof id !== 'string') return false;
   if (demoEnabled() && /^demo(-planner)?$/.test(id)) return true;
+  if (isTestAccess(id)) return true;
   return /^cs_(test|live)_[A-Za-z0-9]{10,250}$/.test(id);
 }
 
@@ -81,8 +97,8 @@ function productOf(s: any): Product | null {
 
 export async function getPaidSession(sessionId: unknown): Promise<PaidSession> {
   if (!isValidSessionId(sessionId)) throw new HttpError(400, 'Неверный идентификатор оплаты');
-  if (sessionId.startsWith('demo')) {
-    const product: Product = sessionId === 'demo-planner' ? 'planner' : 'reports';
+  if (sessionId.startsWith('demo') || sessionId.startsWith('test')) {
+    const product: Product = sessionId === 'demo-planner' || sessionId.startsWith('testplanner_') ? 'planner' : 'reports';
     const st = (demoState[sessionId] ??= { used: 0, emails: 0 });
     return { sessionId, product, paymentIntentId: null, used: st.used, emails: st.emails, limit: LIMITS[product], customerEmail: null, demo: true };
   }
