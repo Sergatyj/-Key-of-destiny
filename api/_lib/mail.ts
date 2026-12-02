@@ -32,7 +32,7 @@ function plannerHtml(p: Planner, siteUrl: string): string {
 <tr><td align="center" style="padding:28px 20px 8px"><img src="${siteUrl}/seal-256.png" width="120" height="120" alt="Код судьбы" style="display:block;border-radius:50%"></td></tr>
 <tr><td align="center" style="padding:6px 24px;font:700 26px Georgia,serif;color:#f3e7c9">${esc(p.title)}</td></tr>
 <tr><td style="padding:8px 28px;font:16px/1.6 Georgia,serif;color:#d9b35b"><b>${esc(p.goalStatement)}</b></td></tr>
-<tr><td style="padding:4px 28px 24px;font:14px/1.6 Arial,sans-serif;color:#b9a27a">Ваш маршрут на ${p.year} год — во вложении (PDF, около 17 страниц). Распечатайте его, подпишите обязательство на второй странице и уделяйте плану 20 минут каждое воскресенье.<br><br><i style="color:#d9b35b">«${esc(p.affirmation)}»</i></td></tr>
+<tr><td style="padding:4px 28px 24px;font:14px/1.6 Arial,sans-serif;color:#b9a27a">Ваш маршрут на ${p.year} год — во вложении (PDF, около 18 страниц). Распечатайте его, подпишите обязательство на второй странице и уделяйте плану 20 минут каждое воскресенье.<br><br><i style="color:#d9b35b">«${esc(p.affirmation)}»</i></td></tr>
 <tr><td align="center" style="padding:14px;border-top:1px solid #3a2c15;font:12px Arial,sans-serif;color:#7d6a4a">Код судьбы · Prediction &amp; Destiny</td></tr>
 </table></body></html>`;
 }

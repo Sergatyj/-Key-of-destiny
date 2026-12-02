@@ -1,4 +1,4 @@
-// Печатный планер «Маршрут к цели» (A4, пергамент + золото), ~17 страниц.
+// Печатный планер «Маршрут к цели» (A4, пергамент + золото), ~18 страниц.
 import type { Content, TDocumentDefinitions } from 'pdfmake/interfaces';
 import type { Planner } from '../../shared/planner.js';
 import { PERSONAL_YEAR, formatDateRu } from '../../shared/suicai.js';
@@ -118,6 +118,56 @@ export function buildPlannerDoc(p: Planner): TDocumentDefinitions {
   c.push(h2('Еженедельный ритуал капитана · 20 минут'));
   p.weeklyRitual.forEach((r) => c.push(checkbox(r)));
   c.push({ text: `«${p.affirmation}»`, font: 'Cormorant', bold: true, italics: true, fontSize: 16, color: GOLD, alignment: 'center', margin: [0, 14, 0, 0] });
+
+  // Пример заполнения под нишу человека — «рукописным» синим цветом, как ручкой.
+  if (p.example) {
+    const e = p.example;
+    const PEN = '#2f4a8a';
+    const hand = (text: string): Content => ({ text, italics: true, fontSize: 10.5, color: PEN, lineHeight: 1.3 });
+    c.push(
+      h1('Как заполнять планер', { pageBreak: 'before' }),
+      para(`Пример на ${e.month.toLowerCase()}${p.input.niche ? ` для вашей сферы: ${p.input.niche}` : ''}. Синим — то, что вы пишете сами. Так же заполняйте каждый месяц.`, {
+        color: GOLD,
+        fontSize: 9.5,
+      }),
+      rule(),
+      label('Мои задачи по неделям — пример'),
+      ...e.weekTasks.map(
+        (t, i) =>
+          ({
+            columns: [
+              { width: 60, text: `Неделя ${i + 1}`, fontSize: 9, color: GOLD, margin: [0, 1, 0, 0] },
+              { width: '*', stack: [hand(t), { canvas: [{ type: 'line', x1: 0, y1: 2, x2: W - 60, y2: 2, lineWidth: 0.4, lineColor: LIGHT }] }] },
+            ],
+            margin: [0, 3, 0, 5],
+          }) as Content,
+      ),
+      label('Трекер привычек — пример'),
+      {
+        table: {
+          widths: [110, ...Array(14).fill('*')],
+          body: [
+            [{ text: 'Привычка', fontSize: 7, color: GOLD }, ...Array.from({ length: 14 }, (_, i) => ({ text: String(i + 1), fontSize: 6, color: GOLD, alignment: 'center' as const }))],
+            ...e.habits.map((h, r) => [
+              { text: h, fontSize: 8.5, italics: true, color: PEN },
+              ...Array.from({ length: 14 }, (_, d) => ({ text: (d + r) % 5 === 3 ? '' : '×', fontSize: 9, bold: true, color: PEN, alignment: 'center' as const })),
+            ]),
+          ],
+        },
+        layout: { hLineColor: () => LIGHT, vLineColor: () => LIGHT, hLineWidth: () => 0.4, vLineWidth: () => 0.4 },
+        margin: [0, 2, 0, 8],
+      } as Content,
+      box('Итоги месяца — пример', [
+        para('Что получилось:', { fontSize: 9, color: GOLD }),
+        hand(e.review.done),
+        para('Что мешало и что я изменю:', { fontSize: 9, color: GOLD, margin: [0, 6, 0, 0] }),
+        hand(`${e.review.blocked} ${e.review.change}`),
+        { text: [{ text: 'Прогресс к цели: ', fontSize: 9.5, color: INK }, { text: e.review.progress, italics: true, color: PEN, fontSize: 10.5 }], margin: [0, 6, 0, 0] },
+      ]),
+      h2('Советы для вашей сферы'),
+      ...e.tips.map(checkbox),
+    );
+  }
 
   // 5–16. Месяцы
   p.months.forEach((m, i) => {

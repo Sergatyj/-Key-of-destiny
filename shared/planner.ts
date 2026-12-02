@@ -20,6 +20,8 @@ export interface PlannerInput {
   name: string;
   birthDate: string;
   sphere: Sphere;
+  /** Ниша / чем человек занимается — под неё строится пример заполнения. */
+  niche: string;
   goal: string;
   metric: string;
   current: string;
@@ -33,6 +35,14 @@ export interface PlannerMonth {
   actions: string[];
   metric: string;
   energy: string;
+}
+
+export interface PlannerExample {
+  month: string;
+  weekTasks: string[];
+  habits: string[];
+  review: { done: string; blocked: string; change: string; progress: string };
+  tips: string[];
 }
 
 export interface Planner {
@@ -51,11 +61,13 @@ export interface Planner {
   weeklyRitual: string[];
   bestMonths: string[];
   affirmation: string;
+  /** Пример заполнения планера под нишу человека. */
+  example: PlannerExample;
   generatedAt: string;
   source: 'ai' | 'base';
 }
 
-const LIMITS = { goal: 300, metric: 150, current: 300, why: 300 };
+const LIMITS = { niche: 150, goal: 300, metric: 150, current: 300, why: 300 };
 
 /** Очищает свободный текст: без управляющих символов и разметки, с ограничением длины. */
 export function cleanText(raw: unknown, max: number): string {
@@ -81,6 +93,7 @@ export function validatePlannerInput(b: Record<string, unknown>): PlannerInput |
     birthDate,
     sphere,
     goal,
+    niche: cleanText(b.niche, LIMITS.niche),
     metric: cleanText(b.metric, LIMITS.metric),
     current: cleanText(b.current, LIMITS.current),
     why: cleanText(b.why, LIMITS.why),
@@ -101,6 +114,15 @@ export function plannerToText(p: Planner): string {
     m.actions.forEach((a) => L.push(`  ☐ ${a}`));
     L.push(`Измеряем: ${m.metric}`, `Энергия месяца: ${m.energy}`, '');
   });
+  if (p.example) {
+    const e = p.example;
+    L.push(`КАК ЗАПОЛНЯТЬ — ПРИМЕР (${e.month.toUpperCase()})`);
+    e.weekTasks.forEach((t, i) => L.push(`  Неделя ${i + 1}: ${t}`));
+    L.push(`  Привычки для трекера: ${e.habits.join(', ')}`);
+    L.push(`  Итоги месяца: что получилось — ${e.review.done}; что мешало — ${e.review.blocked}; что изменю — ${e.review.change}; прогресс — ${e.review.progress}`);
+    e.tips.forEach((t) => L.push(`  • ${t}`));
+    L.push('');
+  }
   L.push('ПРЕПЯТСТВИЯ И ПЛАН «ЕСЛИ… ТО…»');
   p.obstacles.forEach((o) => L.push(`  • ${o.obstacle} → ${o.ifThen}`));
   L.push('', 'ЕЖЕНЕДЕЛЬНЫЙ РИТУАЛ');

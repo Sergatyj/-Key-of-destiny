@@ -14,7 +14,7 @@ export default function OfferBanner() {
         страниц.
       </p>
       <ValueCompare />
-      <a className="btn btn-gold btn-lg btn-block" href={url}>
+      <a className="btn btn-gold btn-lg btn-block" href="/plan#offer">
         Забрать планер за {PLANNER_PRICE}
       </a>
       <a className="offer-more" href="/plan">

@@ -4,6 +4,8 @@ import { PLANNER_PRICE, paymentUrl } from '../api';
 import PlannerShowcase from '../components/PlannerShowcase';
 import Seal from '../components/Seal';
 import { ValueCompare } from '../components/OfferBanner';
+import PlannerPrefill from '../components/PlannerPrefill';
+import { pendingPlannerReady } from '../api';
 import { useReveal } from '../components/useReveal';
 
 const YEAR = defaultTargetYear();
@@ -19,6 +21,15 @@ function BuyPlanner({ children, className = '' }: { children?: React.ReactNode; 
         if (!url) {
           e.preventDefault();
           alert('Оплата планера скоро будет подключена.');
+          return;
+        }
+        // Сначала анкета (ниша и цель) — потом оплата.
+        if (!pendingPlannerReady()) {
+          e.preventDefault();
+          const box = document.getElementById('planner-prefill');
+          box?.classList.add('need');
+          box?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          window.setTimeout(() => (document.getElementById('pf-niche') as HTMLInputElement | null)?.focus(), 400);
         }
       }}
     >
@@ -30,6 +41,9 @@ function BuyPlanner({ children, className = '' }: { children?: React.ReactNode; 
 /** Лонгрид-продажник «Маршрут к цели». */
 export default function Plan() {
   useReveal();
+  useEffect(() => {
+    if (window.location.hash === '#offer') window.setTimeout(() => document.getElementById('offer')?.scrollIntoView({ block: 'start' }), 150);
+  }, []);
   const [sticky, setSticky] = useState(false);
   useEffect(() => {
     const on = () => {
@@ -194,10 +208,13 @@ export default function Plan() {
               <b>Ритуал капитана.</b> 20-минутный еженедельный обзор, который держит курс весь год.
             </li>
             <li>
+              <b>Пример заполнения для вашей ниши.</b> Перед оплатой вы пишете, чем занимаетесь и чего хотите, — и получаете образец: задачи по неделям, привычки и итоги месяца именно для вашей сферы.
+            </li>
+            <li>
               <b>Обязательство с подписью</b> и страница итогов года.
             </li>
           </ul>
-          <p className="muted small">17 страниц A4 в стиле «Код судьбы». Скачайте PDF, распечатайте, повесьте карту маршрута на видное место. PDF можно отправить себе на почту.</p>
+          <p className="muted small">18 страниц A4 в стиле «Код судьбы». Скачайте PDF, распечатайте, повесьте карту маршрута на видное место. PDF можно отправить себе на почту.</p>
         </div>
 
         <PlannerShowcase />
@@ -207,6 +224,7 @@ export default function Plan() {
           <ValueCompare />
           <div className="price-value">{PLANNER_PRICE}</div>
           <p className="price-per">персональный планер на {YEAR} год</p>
+          <PlannerPrefill />
           <BuyPlanner />
           <p className="small muted">Безопасная оплата через Stripe · карта, Apple Pay, Google Pay</p>
         </section>

@@ -465,3 +465,10 @@ select:focus, textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 4px 
 .compare-gets { list-style: none; margin: 0; padding: 10px 14px 12px; background: rgba(217, 179, 91, 0.06); }
 .compare-gets li { position: relative; padding: 5px 0 5px 24px; font-size: 0.92rem; color: var(--ink); }
 .compare-gets li::before { content: '✓'; position: absolute; left: 2px; color: var(--gold-2); font-weight: 700; }
+
+/* ── Анкета планера до оплаты ── */
+.prefill { text-align: left; margin: 18px 0 6px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.prefill .eyebrow { margin-bottom: 4px; }
+.prefill .step2 { margin: 18px 0 0; text-align: center; }
+.prefill.need .need-hint { display: block; }
+.prefill.need input, .prefill.need textarea { border-color: var(--danger); box-shadow: 0 0 0 4px rgba(255, 154, 122, 0.18); }

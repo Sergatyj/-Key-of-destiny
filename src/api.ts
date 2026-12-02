@@ -107,6 +107,18 @@ export const loadSessionId = (product: Product) => ls.get(K_SESSION[product]);
 export const savePendingDate = (d: string) => ls.set('kod.pending', d);
 export const loadPendingDate = () => ls.get('kod.pending') || '';
 
+/** Анкета планера, заполненная до оплаты (сфера, ниша, цель). */
+export type PendingPlanner = Partial<Pick<PlannerInput, 'sphere' | 'niche' | 'goal'>>;
+export const savePendingPlanner = (p: PendingPlanner) => ls.set('kod.pendingPlanner', JSON.stringify(p));
+export function loadPendingPlanner(): PendingPlanner {
+  try {
+    return JSON.parse(ls.get('kod.pendingPlanner') || '{}') || {};
+  } catch {
+    return {};
+  }
+}
+export const pendingPlannerReady = (p = loadPendingPlanner()) => (p.niche || '').trim().length >= 2 && (p.goal || '').trim().length >= 5;
+
 export const saveLastSession = (id: string) => ls.set(K_LAST, id);
 export const loadLastSession = () => ls.get(K_LAST);
 

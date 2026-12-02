@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { PLANNER_LIMITS, SPHERES, type PlannerInput, type Sphere } from '../../shared/planner';
 import { parseDate } from '../../shared/suicai';
+import { loadPendingDate, loadPendingPlanner } from '../api';
 
 export default function PlannerForm({ onSubmit, error }: { onSubmit: (i: PlannerInput) => void; error?: string }) {
-  const [f, setF] = useState<PlannerInput>({ name: '', birthDate: '', sphere: 'money', goal: '', metric: '', current: '', why: '' });
+  const [f, setF] = useState<PlannerInput>(() => ({ name: '', birthDate: loadPendingDate(), sphere: 'money', niche: '', goal: '', metric: '', current: '', why: '', ...loadPendingPlanner() }));
   const [err, setErr] = useState('');
   const set = (k: keyof PlannerInput) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
 
@@ -30,6 +31,8 @@ export default function PlannerForm({ onSubmit, error }: { onSubmit: (i: Planner
           </option>
         ))}
       </select>
+      <label htmlFor="pni">Ваша ниша — чем вы занимаетесь</label>
+      <input id="pni" maxLength={PLANNER_LIMITS.niche} value={f.niche} onChange={set('niche')} placeholder="Например: сетевой бизнес, маникюр, IT, мама в декрете" />
       <label htmlFor="pg">Главная цель на год</label>
       <textarea id="pg" rows={3} maxLength={PLANNER_LIMITS.goal} value={f.goal} onChange={set('goal')} placeholder="Например: выйти на доход 3000 € в месяц от своего дела" required />
       <label htmlFor="pm">Как поймёте, что цель достигнута? (число)</label>

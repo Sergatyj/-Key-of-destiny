@@ -24,6 +24,13 @@ const jsonSchema = obj({
   weeklyRitual: strArr,
   bestMonths: strArr,
   affirmation: str,
+  example: obj({
+    month: str,
+    weekTasks: strArr,
+    habits: strArr,
+    review: obj({ done: str, blocked: str, change: str, progress: str }),
+    tips: strArr,
+  }),
 });
 
 const zPlanner = z.object({
@@ -38,6 +45,13 @@ const zPlanner = z.object({
   weeklyRitual: z.array(z.string()),
   bestMonths: z.array(z.string()),
   affirmation: z.string(),
+  example: z.object({
+    month: z.string(),
+    weekTasks: z.array(z.string()),
+    habits: z.array(z.string()),
+    review: z.object({ done: z.string(), blocked: z.string(), change: z.string(), progress: z.string() }),
+    tips: z.array(z.string()),
+  }),
 });
 
 const SYSTEM =
@@ -56,6 +70,7 @@ function userPrompt(inp: PlannerInput, calc: SuicaiCalc): string {
   }).join('\n');
   return `<name>${inp.name}</name>
 <sphere>${SPHERES[inp.sphere]}</sphere>
+<niche>${inp.niche || 'не указано'}</niche>
 <goal>${inp.goal}</goal>
 <metric>${inp.metric || 'не указано — предложи сам'}</metric>
 <current_state>${inp.current || 'не указано'}</current_state>
@@ -80,6 +95,8 @@ ${months}
 - weeklyRitual: 4–5 шагов еженедельного 20-минутного обзора плана.
 - bestMonths: 3 названия месяцев, лучших для рывка.
 - affirmation: одна сильная фраза.
+- Всё — действия, метрики, примеры — строй под нишу человека (<niche>): её язык, её реальные каналы и инструменты.
+- example — образец заполнения планера на январь именно для этой ниши: month = «Январь»; weekTasks — ровно 4 строки «что сделать на неделе 1…4» (конкретно, с числами); habits — ровно 3 короткие ежедневные привычки для трекера (до 30 символов каждая); review — образец итогов месяца: done (что получилось), blocked (что мешало), change (что изменю), progress (например «8 %»); tips — 3–4 коротких совета, как вести планер в этой нише.
 Пиши без Markdown, без эмодзи, тепло и по-деловому.`;
 }
 
@@ -106,6 +123,18 @@ function sanitize(r: z.infer<typeof zPlanner>): PlannerBody {
     weeklyRitual: r.weeklyRitual.slice(0, 6).map((s) => clip(s, 200)),
     bestMonths: r.bestMonths.slice(0, 3).map((s) => clip(s, 20)),
     affirmation: clip(r.affirmation, 200),
+    example: {
+      month: 'Январь',
+      weekTasks: r.example.weekTasks.slice(0, 4).map((t) => clip(t, 200)),
+      habits: r.example.habits.slice(0, 3).map((t) => clip(t, 40)),
+      review: {
+        done: clip(r.example.review.done, 300),
+        blocked: clip(r.example.review.blocked, 300),
+        change: clip(r.example.review.change, 300),
+        progress: clip(r.example.review.progress, 20),
+      },
+      tips: r.example.tips.slice(0, 4).map((t) => clip(t, 220)),
+    },
   };
 }
 
@@ -159,5 +188,17 @@ export function basePlanner(inp: PlannerInput, calc: SuicaiCalc): PlannerBody {
     weeklyRitual: ['Отметить сделанное за неделю', 'Сравнить результат с вехой месяца', 'Выбрать 3 главных действия на следующую неделю', 'Внести их в календарь с конкретным временем', 'Поблагодарить себя за прогресс'],
     bestMonths: MONTHS.filter((_, i) => [1, 8, 3].includes(personalMonth(calc, i))).slice(0, 3),
     affirmation: 'У меня есть карта, и я иду по своему маршруту.',
+    example: {
+      month: 'Январь',
+      weekTasks: [
+        `Записать цель «${inp.goal.slice(0, 60)}» и разбить её на 12 месячных вех`,
+        `Выбрать 3 главных действия в своей сфере${inp.niche ? ` (${inp.niche.slice(0, 40)})` : ''} и поставить их в календарь`,
+        'Сделать первое действие, которое приносит измеримый результат',
+        'Подвести итоги месяца и выбрать фокус на февраль',
+      ],
+      habits: ['1 час на цель', 'Запись результата дня', 'Без телефона до 9:00'],
+      review: { done: 'Цель записана, первые шаги сделаны, есть понятный план.', blocked: 'Не хватало времени по вечерам.', change: 'Перенесу работу над целью на утро.', progress: '5 %' },
+      tips: ['Заполняйте задачи недели в воскресенье вечером', 'Отмечайте привычки каждый вечер — это 10 секунд', 'Честно пишите «что мешало» — так план становится лучше'],
+    },
   };
 }

@@ -86,12 +86,37 @@ export default function PlannerView({ saved, defaultEmail }: { saved: SavedPlann
         </ul>
       </section>
 
+      {p.example && (
+        <section className="card report-section" data-reveal>
+          <h2>Как заполнять планер — пример{p.input.niche ? ` для сферы «${p.input.niche}»` : ''}</h2>
+          <h3 className="card-title">Задачи по неделям ({p.example.month.toLowerCase()})</h3>
+          <ul>
+            {p.example.weekTasks.map((t, i) => (
+              <li key={i}>
+                <b>Неделя {i + 1}:</b> {t}
+              </li>
+            ))}
+          </ul>
+          <p>
+            <b>Привычки для трекера:</b> {p.example.habits.join(' · ')}
+          </p>
+          <p>
+            <b>Итоги месяца:</b> {p.example.review.done} {p.example.review.blocked} {p.example.review.change} Прогресс: {p.example.review.progress}.
+          </p>
+          <ul>
+            {p.example.tips.map((t, i) => (
+              <li key={i}>{t}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <blockquote className="affirmation" data-reveal>«{p.affirmation}»</blockquote>
 
       <p className="center muted small" data-reveal>
-        В PDF — 17 страниц для печати: обязательство с подписью, карта маршрута, страница на каждый месяц с задачами по неделям, трекером привычек и итогами, и итоги года.
+        В PDF — 18 страниц для печати: обязательство с подписью, карта маршрута, страница на каждый месяц с задачами по неделям, трекером привычек и итогами, пример заполнения для вашей ниши и итоги года.
       </p>
-      <DocActions token={token} fileName={plannerPdfName(p)} text={() => plannerToText(p)} defaultEmail={defaultEmail} pdfLabel="⬇ Скачать планер (PDF, 17 стр.)" />
+      <DocActions token={token} fileName={plannerPdfName(p)} text={() => plannerToText(p)} defaultEmail={defaultEmail} pdfLabel="⬇ Скачать планер (PDF, 18 стр.)" />
     </article>
   );
 }
