@@ -4,7 +4,7 @@ import type { ReportKind } from '../shared/suicai';
 import type { Planner, PlannerInput } from '../shared/planner';
 
 export type Product = 'reports' | 'planner';
-export const PAYMENT_LINK: string = import.meta.env.VITE_STRIPE_PAYMENT_LINK || '';
+export const PAYMENT_LINK: string = import.meta.env.VITE_STRIPE_PAYMENT_LINK || 'https://buy.stripe.com/bJe7sE7nHadPaG84E81B602';
 export const PLANNER_LINK: string = import.meta.env.VITE_STRIPE_PLANNER_LINK || 'https://buy.stripe.com/fZu3co4bvgCdcOgdaE1B603';
 export const PRICE_LABEL: string = import.meta.env.VITE_PRICE_LABEL || '5 €';
 export const PLANNER_PRICE: string = import.meta.env.VITE_PLANNER_PRICE_LABEL || '9,90 €';
