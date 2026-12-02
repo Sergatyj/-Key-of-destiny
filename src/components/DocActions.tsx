@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { downloadPdf, emailReport } from '../api';
+import { downloadPdf } from '../api';
 
-type Busy = '' | 'pdf' | 'mail';
+type Busy = '' | 'pdf';
 
 async function copyText(text: string) {
   try {
@@ -20,12 +20,10 @@ async function copyText(text: string) {
   }
 }
 
-/** Кнопки документа: PDF, почта, копирование, печать. */
-export default function DocActions(props: { token: string; fileName: string; text: () => string; defaultEmail?: string | null; pdfLabel?: string }) {
+/** Кнопки документа: PDF, копирование, печать. */
+export default function DocActions(props: { token: string; fileName: string; text: () => string; pdfLabel?: string }) {
   const [busy, setBusy] = useState<Busy>('');
   const [toast, setToast] = useState('');
-  const [mailOpen, setMailOpen] = useState(false);
-  const [email, setEmail] = useState(props.defaultEmail || '');
 
   const flash = (t: string) => {
     setToast(t);
@@ -44,28 +42,11 @@ export default function DocActions(props: { token: string; fileName: string; tex
     }
   };
 
-  const onMail = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setBusy('mail');
-    try {
-      await emailReport(props.token, email.trim());
-      flash(`Письмо с PDF отправлено на ${email.trim()}`);
-      setMailOpen(false);
-    } catch (err: any) {
-      flash(err.message);
-    } finally {
-      setBusy('');
-    }
-  };
-
   return (
     <>
       <div className="actions no-print" data-reveal>
         <button className="btn btn-gold" onClick={onPdf} disabled={busy !== ''}>
           {busy === 'pdf' ? 'Готовим PDF…' : props.pdfLabel || '⬇ Скачать PDF'}
-        </button>
-        <button className="btn btn-ghost" onClick={() => setMailOpen((v) => !v)} disabled={busy !== ''}>
-          ✉ Отправить на почту
         </button>
         <button className="btn btn-ghost" onClick={async () => flash((await copyText(props.text())) ? 'Текст скопирован' : 'Не удалось скопировать')}>
           ⧉ Скопировать текст
@@ -74,18 +55,6 @@ export default function DocActions(props: { token: string; fileName: string; tex
           ⎙ Распечатать
         </button>
       </div>
-
-      {mailOpen && (
-        <form className="mail-form no-print" onSubmit={onMail}>
-          <label htmlFor="mail">Куда отправить красивый PDF?</label>
-          <div className="row">
-            <input id="mail" type="email" inputMode="email" autoComplete="email" required maxLength={254} placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <button className="btn btn-gold" disabled={busy !== ''}>
-              {busy === 'mail' ? 'Отправляем…' : 'Отправить'}
-            </button>
-          </div>
-        </form>
-      )}
 
       <div className={`toast ${toast ? 'show' : ''}`} role="status" aria-live="polite">
         {toast}

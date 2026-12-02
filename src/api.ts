@@ -21,7 +21,6 @@ export interface SessionInfo {
   limit: number;
   used: number;
   remaining: number;
-  email: string | null;
   demo: boolean;
 }
 
@@ -39,13 +38,6 @@ export const createPlanner = (sessionId: string, input: PlannerInput) =>
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ sessionId, ...input }),
-  });
-
-export const emailReport = (token: string, email: string) =>
-  call<{ ok: true }>('/api/email', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token, email }),
   });
 
 export async function downloadPdf(token: string, fileName: string) {

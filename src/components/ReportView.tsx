@@ -6,7 +6,7 @@ import { MatrixGrid, Medallions } from './NumbersView';
 import Seal from './Seal';
 import { useReveal } from './useReveal';
 
-export default function ReportView({ saved, defaultEmail }: { saved: SavedReport; defaultEmail?: string | null }) {
+export default function ReportView({ saved }: { saved: SavedReport }) {
   const { report: r, token } = saved;
   useReveal([r.id]);
 
@@ -54,7 +54,7 @@ export default function ReportView({ saved, defaultEmail }: { saved: SavedReport
         «{r.affirmation}»
       </blockquote>
 
-      <DocActions token={token} fileName={pdfName(r)} text={() => reportToText(r)} defaultEmail={defaultEmail} />
+      <DocActions token={token} fileName={pdfName(r)} text={() => reportToText(r)} />
 
       <p className="disclaimer">Разбор носит информационно-развлекательный характер и не заменяет консультацию специалиста.</p>
 

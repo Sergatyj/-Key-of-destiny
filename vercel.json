@@ -9,9 +9,6 @@
     },
     "api/pdf.ts": {
       "maxDuration": 60
-    },
-    "api/email.ts": {
-      "maxDuration": 60
     }
   },
   "rewrites": [

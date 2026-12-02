@@ -11,7 +11,6 @@ export const LIMITS: Record<Product, number> = {
   reports: Number(process.env.REPORTS_PER_PAYMENT || 2),
   planner: Number(process.env.PLANNERS_PER_PAYMENT || 1),
 };
-export const EMAILS_PER_PAYMENT = Number(process.env.EMAILS_PER_PAYMENT || 10);
 
 export interface PaidSession {
   sessionId: string;

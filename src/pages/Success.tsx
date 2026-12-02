@@ -240,7 +240,7 @@ export default function Success() {
 
       {state === 'report' && current && (
         <>
-          <ReportView saved={current} defaultEmail={info?.email} />
+          <ReportView saved={current} />
           <div className="after-report no-print">
             {info?.product === 'reports' && info.remaining > 0 ? (
               <button className="btn btn-gold btn-lg" onClick={() => setState('ready')}>
@@ -256,7 +256,7 @@ export default function Success() {
 
       {state === 'planner' && currentPlanner && (
         <>
-          <PlannerView saved={currentPlanner} defaultEmail={info?.email} />
+          <PlannerView saved={currentPlanner} />
           <Upsell product="reports" />
         </>
       )}

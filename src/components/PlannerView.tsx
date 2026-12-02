@@ -5,7 +5,7 @@ import DocActions from './DocActions';
 import Seal from './Seal';
 import { useReveal } from './useReveal';
 
-export default function PlannerView({ saved, defaultEmail }: { saved: SavedPlanner; defaultEmail?: string | null }) {
+export default function PlannerView({ saved }: { saved: SavedPlanner }) {
   const { planner: p, token } = saved;
   useReveal([p.id]);
   return (
@@ -116,7 +116,7 @@ export default function PlannerView({ saved, defaultEmail }: { saved: SavedPlann
       <p className="center muted small" data-reveal>
         В PDF — 18 страниц для печати: обязательство с подписью, карта маршрута, страница на каждый месяц с задачами по неделям, трекером привычек и итогами, пример заполнения для вашей ниши и итоги года.
       </p>
-      <DocActions token={token} fileName={plannerPdfName(p)} text={() => plannerToText(p)} defaultEmail={defaultEmail} pdfLabel="⬇ Скачать планер (PDF, 18 стр.)" />
+      <DocActions token={token} fileName={plannerPdfName(p)} text={() => plannerToText(p)} pdfLabel="⬇ Скачать планер (PDF, 18 стр.)" />
     </article>
   );
 }
