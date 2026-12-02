@@ -4,12 +4,13 @@ import { calculate, parseDate, type ReportKind } from '../shared/suicai.js';
 import { generateAiReport } from './_lib/ai.js';
 import { body, route } from './_lib/http.js';
 import { HttpError, getPaidSession, setCounters, withSessionLock } from './_lib/stripe.js';
-import { makeToken } from './_lib/token.js';
+import { assertSigningReady, makeToken } from './_lib/token.js';
 
 // POST /api/report { sessionId, name, birthDate, kind } — сгенерировать один оплаченный разбор.
 export default route(
   'POST',
   async (req, res) => {
+    assertSigningReady();
     const b = body(req);
     const name = cleanName(b.name);
     const kind: ReportKind = b.kind === 'child' ? 'child' : 'self';

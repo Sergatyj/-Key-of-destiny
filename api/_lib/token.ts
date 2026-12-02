@@ -1,13 +1,23 @@
 // Подписанный токен документа (разбор или планер): скачать PDF / отправить письмо можно
 // только для документа, который действительно сгенерировал наш сервер. Срок действия — 1 год.
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { demoEnabled } from './stripe.js';
+import { HttpError, demoEnabled } from './stripe.js';
 
 function secret(): string {
   const s = process.env.REPORT_SIGNING_SECRET;
   if (s && s.length >= 32) return s;
   if (demoEnabled()) return 'demo-secret-demo-secret-demo-secret';
   throw new Error('REPORT_SIGNING_SECRET не задан или короче 32 символов');
+}
+
+/** Проверка до списания разбора: без секрета подписи документ не выдать — значит, и списывать нельзя. */
+export function assertSigningReady() {
+  try {
+    secret();
+  } catch (e) {
+    console.error(e);
+    throw new HttpError(503, 'Сервис настраивается. Разбор не списан — попробуйте позже.');
+  }
 }
 
 const sign = (data: string) => createHmac('sha256', secret()).update(data).digest('base64url');

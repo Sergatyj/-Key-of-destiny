@@ -4,12 +4,13 @@ import { calculate } from '../shared/suicai.js';
 import { body, route } from './_lib/http.js';
 import { basePlanner, generateAiPlanner } from './_lib/plannerAi.js';
 import { HttpError, getPaidSession, setCounters, withSessionLock } from './_lib/stripe.js';
-import { makeToken } from './_lib/token.js';
+import { assertSigningReady, makeToken } from './_lib/token.js';
 
 // POST /api/planner { sessionId, name, birthDate, sphere, goal, metric, current, why }
 export default route(
   'POST',
   async (req, res) => {
+    assertSigningReady();
     const b = body(req);
     const input = validatePlannerInput(b);
     if (typeof input === 'string') throw new HttpError(400, input);
