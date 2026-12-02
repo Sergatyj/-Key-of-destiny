@@ -103,6 +103,10 @@ const ls = {
 
 export const saveSessionId = (id: string, product: Product) => ls.set(K_SESSION[product], id);
 export const loadSessionId = (product: Product) => ls.get(K_SESSION[product]);
+/** Дата, введённая на главной до оплаты, — подставим её после возврата из Stripe. */
+export const savePendingDate = (d: string) => ls.set('kod.pending', d);
+export const loadPendingDate = () => ls.get('kod.pending') || '';
+
 export const saveLastSession = (id: string) => ls.set(K_LAST, id);
 export const loadLastSession = () => ls.get(K_LAST);
 

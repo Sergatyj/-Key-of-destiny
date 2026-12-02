@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CONSCIOUSNESS, MISSION, PERSONAL_YEAR, calculate, defaultTargetYear, parseDate, type SuicaiCalc } from '../../shared/suicai';
-import { PLANNER_PRICE, PRICE_LABEL, loadLastSession, paymentUrl } from '../api';
+import { PLANNER_PRICE, PRICE_LABEL, loadLastSession, loadPendingDate, paymentUrl, savePendingDate } from '../api';
+import PlannerShowcase from '../components/PlannerShowcase';
 import { MatrixGrid, Medallions } from '../components/NumbersView';
 import Seal from '../components/Seal';
 import { useReveal } from '../components/useReveal';
@@ -17,7 +18,19 @@ function PayButton({ className = '', children }: { className?: string; children?
         if (!url) {
           e.preventDefault();
           alert('Оплата скоро будет подключена.');
+          return;
         }
+        // Сначала дата рождения — потом оплата.
+        const input = document.getElementById('hero-date') as HTMLInputElement | null;
+        const d = input?.value || '';
+        if (!parseDate(d)) {
+          e.preventDefault();
+          input?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          window.setTimeout(() => input?.focus(), 400);
+          document.getElementById('hero-date-card')?.classList.add('need');
+          return;
+        }
+        savePendingDate(d);
       }}
     >
       {children || `Получить разбор · ${PRICE_LABEL}`}
@@ -25,37 +38,11 @@ function PayButton({ className = '', children }: { className?: string; children?
   );
 }
 
-function FreeCalc() {
-  const [date, setDate] = useState('');
-  const [calc, setCalc] = useState<SuicaiCalc | null>(null);
-  const [err, setErr] = useState('');
+function FreeResult({ calc }: { calc: SuicaiCalc | null }) {
   useReveal([calc]);
-
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!parseDate(date)) return setErr('Введите корректную дату рождения');
-    setErr('');
-    setCalc(calculate(date, YEAR));
-    setTimeout(() => document.getElementById('free-result')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
-  };
-
+  if (!calc) return null;
   return (
     <section className="section" id="free">
-      <div className="section-head" data-reveal>
-        <p className="eyebrow">Бесплатно · за 5 секунд</p>
-        <h2>Рассчитайте свои числа</h2>
-        <p className="muted">Введите дату рождения — свою или ребёнка — и посмотрите базовый код судьбы.</p>
-      </div>
-      <form className="card calc-form" onSubmit={submit} data-reveal>
-        <label htmlFor="free-date">Дата рождения</label>
-        <div className="row">
-          <input id="free-date" type="date" min="1900-01-01" max="2100-12-31" value={date} onChange={(e) => setDate(e.target.value)} required />
-          <button className="btn btn-gold">Рассчитать</button>
-        </div>
-        {err && <p className="error">{err}</p>}
-      </form>
-
-      {calc && (
         <div id="free-result" className="free-result">
           <div data-reveal>
             <Medallions calc={calc} />
@@ -86,13 +73,12 @@ function FreeCalc() {
             </div>
             <div className="locked-cta">
               <p>
-                <b>Полный разбор</b> — деньги, отношения, прогноз на {calc.targetYear} по сезонам и лучшие месяцы. Для ребёнка — таланты, кружки и профессии будущего.
+                <b>Полный разбор</b> — миссия и предназначение, чем заниматься, какие навыки развивать и чему учиться, прогноз на {calc.targetYear}: деньги, отношения, здоровье, лучшие месяцы. Для ребёнка — таланты, кружки и профессии будущего.
               </p>
               <PayButton>Открыть полный разбор · {PRICE_LABEL}</PayButton>
             </div>
           </div>
         </div>
-      )}
     </section>
   );
 }
@@ -108,6 +94,18 @@ const FAQ = [
 export default function Landing() {
   useReveal();
   const hasAccess = useMemo(() => !!loadLastSession(), []);
+  const [date, setDate] = useState(loadPendingDate);
+  const [calc, setCalc] = useState<SuicaiCalc | null>(null);
+  const showFree = () => {
+    if (!parseDate(date)) {
+      document.getElementById('hero-date-card')?.classList.add('need');
+      document.getElementById('hero-date')?.focus();
+      return;
+    }
+    savePendingDate(date);
+    setCalc(calculate(date, YEAR));
+    window.setTimeout(() => document.getElementById('free')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+  };
   const [parallax, setParallax] = useState(0);
   const [nearPrice, setNearPrice] = useState(false);
   useEffect(() => {
@@ -138,21 +136,35 @@ export default function Landing() {
           Что ждёт вас <span className="gold-text">в {YEAR}&nbsp;году?</span>
         </h1>
         <p className="hero-sub">
-          Персональный разбор по дате рождения по методике Сюцай: ваша суперсила, миссия, деньги и прогноз на год. А ещё — какие таланты скрыты в ваших детях.
+          Разбор по дате рождения по методике Сюцай: ваша миссия и предназначение, чем заниматься, чему учиться — и прогноз на год в деньгах, отношениях и здоровье. А ещё — какие таланты скрыты в ваших детях.
         </p>
-        <div className="hero-cta">
-          <PayButton />
-          <a className="btn btn-ghost" href="#free">
-            Бесплатно рассчитать числа
-          </a>
-        </div>
-        <p className="hero-note">2 разбора за {PRICE_LABEL} · PDF и отправка на почту</p>
+        <form className="card hero-form" id="hero-date-card" onSubmit={(e) => e.preventDefault()}>
+          <label htmlFor="hero-date">Ваша дата рождения</label>
+          <input
+            id="hero-date"
+            type="date"
+            min="1900-01-01"
+            max="2100-12-31"
+            value={date}
+            onChange={(e) => {
+              setDate(e.target.value);
+              document.getElementById('hero-date-card')?.classList.remove('need');
+            }}
+            required
+          />
+          <p className="need-hint">Сначала введите дату рождения ↑</p>
+          <PayButton className="btn-block">Получить полный разбор · {PRICE_LABEL}</PayButton>
+          <button type="button" className="link-btn" onClick={showFree}>
+            или бесплатно посмотреть мои числа →
+          </button>
+        </form>
+        <p className="hero-note">2 разбора за {PRICE_LABEL} — для себя и ребёнка · PDF и отправка на почту</p>
         <div className="scroll-cue" aria-hidden>
           <span />
         </div>
       </section>
 
-      <FreeCalc />
+      <FreeResult calc={calc} />
 
       <section className="section" id="what">
         <div className="section-head" data-reveal>
@@ -165,11 +177,12 @@ export default function Landing() {
             <h3>Для себя</h3>
             <ul>
               <li>Кто вы и в чём ваша суперсила</li>
-              <li>Миссия и предназначение</li>
+              <li>Ваша миссия и предназначение</li>
+              <li>Чем заниматься, чтобы самореализоваться</li>
+              <li>Какие навыки развивать и чему обучаться</li>
               <li>Сильные стороны и что «добрать» по матрице</li>
-              <li>Деньги: где ваш доход</li>
-              <li>Отношения и окружение</li>
-              <li>Прогноз на {YEAR} по сезонам и лучшие месяцы</li>
+              <li>Прогноз на {YEAR}: деньги, отношения, здоровье</li>
+              <li>Прогноз по сезонам и лучшие месяцы</li>
             </ul>
           </div>
           <div className="card feature" data-reveal>
@@ -226,15 +239,20 @@ export default function Landing() {
       </section>
 
       <section className="section" id="route">
-        <a className="card route-teaser" href="/plan" data-reveal>
-          <span className="route-icon" aria-hidden>⚓︎</span>
-          <span>
-            <span className="eyebrow">Новое · Маршрут к цели {YEAR}</span>
-            <b>Почему цели на Новый год не сбываются — и как проложить свой курс</b>
-            <span className="muted">Персональный план на год: цель, 4 квартальных маяка и 12 месяцев шагов с учётом вашего кода. PDF для печати — {PLANNER_PRICE}.</span>
-            <span className="route-more">Читать →</span>
-          </span>
-        </a>
+        <div className="section-head" data-reveal>
+          <p className="eyebrow">Маршрут к цели · {YEAR}</p>
+          <h2>Знать свой код мало — нужен маршрут</h2>
+          <p className="muted">
+            Персональный планер на год: ваша цель, 4 квартальных маяка и 12 месяцев конкретных шагов — с учётом вашего кода судьбы. 17 страниц для печати.
+          </p>
+        </div>
+        <PlannerShowcase />
+        <div className="center route-cta" data-reveal>
+          <a className="btn btn-gold btn-lg" href="/plan">
+            Как работает планер · {PLANNER_PRICE}
+          </a>
+          <p className="small muted">Купили разбор? Сразу после оплаты для вас откроется специальная цена.</p>
+        </div>
       </section>
 
       <section className="section" id="faq">

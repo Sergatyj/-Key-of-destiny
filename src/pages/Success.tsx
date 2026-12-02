@@ -8,6 +8,7 @@ import {
   createReport,
   getSession,
   loadLastSession,
+  loadPendingDate,
   loadPlanners,
   loadReports,
   loadSessionId,
@@ -26,6 +27,8 @@ import PlannerView from '../components/PlannerView';
 import ReportView from '../components/ReportView';
 import Seal from '../components/Seal';
 import Decoding from '../components/Spinner';
+import OfferBanner from '../components/OfferBanner';
+import { offerSecondsLeft, startOffer } from '../offer';
 import { useReveal } from '../components/useReveal';
 
 type State = 'checking' | 'nosession' | 'error' | 'ready' | 'generating' | 'report' | 'planner';
@@ -79,7 +82,7 @@ export default function Success() {
   const [currentPlanner, setCurrentPlanner] = useState<SavedPlanner | null>(null);
 
   const [name, setName] = useState('');
-  const [date, setDate] = useState('');
+  const [date, setDate] = useState(loadPendingDate);
   const [kind, setKind] = useState<ReportKind>('self');
   useReveal([state]);
 
@@ -90,6 +93,7 @@ export default function Success() {
       .then((s) => {
         setInfo(s);
         saveSessionId(sessionId, s.product);
+        if (s.product === 'reports') startOffer(sessionId);
         setState('ready');
       })
       .catch((e) => {
@@ -248,7 +252,7 @@ export default function Success() {
               <SavedList />
             )}
           </div>
-          <Upsell product="planner" />
+          {offerSecondsLeft() > 0 ? <OfferBanner /> : <Upsell product="planner" />}
         </>
       )}
 
@@ -300,6 +304,8 @@ export default function Success() {
               <p className="small muted center">Будет использован 1 разбор из {info.remaining}.</p>
             </form>
           )}
+
+          {info.product === 'reports' && <OfferBanner />}
 
           {info.remaining <= 0 && (
             <div className="center" data-reveal>

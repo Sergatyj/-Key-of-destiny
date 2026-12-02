@@ -1,5 +1,5 @@
 // Генерация развёрнутого разбора через Claude.
-import { CHILD, CONSCIOUSNESS, DIGIT, MISSION, PERSONAL_YEAR, REPORT_QUESTIONS, formatDateRu, type ReportKind, type SuicaiCalc } from '../../shared/suicai.js';
+import { CHILD, CONSCIOUSNESS, DIGIT, MISSION, PERSONAL_YEAR, PURPOSE, REPORT_QUESTIONS, YEAR_AREAS, formatDateRu, type ReportKind, type SuicaiCalc } from '../../shared/suicai.js';
 import { z } from 'zod';
 import type { ReportSection } from '../../shared/report.js';
 import { generateJson } from './claude.js';
@@ -62,7 +62,9 @@ function facts(calc: SuicaiCalc, kind: ReportKind): string {
 Число миссии «включается» в 33 года. Возраст на 1 января ${calc.targetYear}: ${calc.ageAtTarget} (миссия ${calc.missionActive ? 'уже активна' : 'ещё раскрывается'}).
 Матрица — цифры даты: ${calc.digits.join(' ')}. Нули в матрице означают скрытый потенциал (их ${calc.counts[0]}).
 ${digitLines}
-Персональный год ${calc.targetYear}: ${calc.personalYear} — «${y.title}». ${y.text}`;
+Персональный год ${calc.targetYear}: ${calc.personalYear} — «${y.title}». ${y.text}
+Предназначение (по миссии): ${PURPOSE[calc.mission].purpose} Самореализация: ${PURPOSE[calc.mission].realize} Навыки: ${PURPOSE[calc.mission].skills.join('; ')}. Обучение: ${PURPOSE[calc.mission].learn.join('; ')}.
+Год по сферам: деньги — ${YEAR_AREAS[calc.personalYear].money} Отношения — ${YEAR_AREAS[calc.personalYear].love} Здоровье — ${YEAR_AREAS[calc.personalYear].health}`;
   if (kind === 'child') {
     const ch = CHILD[calc.consciousness];
     s += `\nДля ребёнка с числом сознания ${calc.consciousness}: таланты — ${ch.talents}; развивать — ${ch.develop.join('; ')}; подход — ${ch.approach}; профессии — ${ch.careers}.`;
@@ -82,13 +84,13 @@ ${who}
 Исходные данные расчёта (опирайся строго на них, числа не пересчитывай):
 ${facts(calc, kind)}
 
-Сделай персональный разбор «Код судьбы». Разделы (ровно в этом порядке, каждый — отдельная секция):
-${REPORT_QUESTIONS[kind].map((q, i) => `${i + 1}. ${q}`).join('\n')}
+Сделай персональный разбор «Код судьбы». Разделы (ровно в этом порядке, каждый — отдельная секция; «год прогноза» = ${calc.targetYear}):
+${REPORT_QUESTIONS[kind].map((q, i) => `${i + 1}. ${q.replace('в году прогноза', `в ${calc.targetYear} году`).replace('на год', `на ${calc.targetYear} год`)}`).join('\n')}
 
 Требования:
 - В каждой секции 2–3 абзаца по 2–4 предложения и, где уместно, 3–5 коротких пунктов (bullets) с конкретными действиями.
 - Связывай выводы с числами: число сознания, миссии, конкретные цифры матрицы, персональный год.
-- ${kind === 'child' ? 'Давай конкретные идеи кружков, игр, занятий и фраз, которые помогут родителю; учитывай возраст ребёнка.' : `В прогнозе на ${calc.targetYear} год распиши по сезонам (зима, весна, лето, осень) и назови 3 лучших месяца для важных дел.`}
+- ${kind === 'child' ? 'Давай конкретные идеи кружков, игр, занятий и фраз, которые помогут родителю; учитывай возраст ребёнка.' : `Разделы про миссию, предназначение, самореализацию, навыки и обучение — максимально конкретные: названия профессий, навыков, направлений обучения, первые шаги. Прогноз на ${calc.targetYear} год дай отдельно по деньгам и карьере, отношениям и любви, здоровью и энергии; в разделе по сезонам распиши зиму, весну, лето, осень и назови 3 лучших месяца для важных дел.`}
 - Тон: вдохновляющий, уважительный, без запугивания, без мистических угроз. Никаких медицинских, юридических и финансовых гарантий.
 - Не используй Markdown, эмодзи и символы * # в тексте.
 - title — короткий заголовок с именем (до 60 символов). intro — 2–3 предложения. affirmation — одна сильная фраза-аффирмация.`;
@@ -98,7 +100,7 @@ const clip = (s: unknown, n: number) => String(s ?? '').replace(/[*#`]/g, '').tr
 
 function sanitize(raw: any): AiReport {
   const sections: ReportSection[] = Array.isArray(raw?.sections)
-    ? raw.sections.slice(0, 10).map((s: any) => ({
+    ? raw.sections.slice(0, 16).map((s: any) => ({
         title: clip(s?.title, 120),
         paragraphs: (Array.isArray(s?.paragraphs) ? s.paragraphs : []).slice(0, 6).map((p: any) => clip(p, 1500)).filter(Boolean),
         bullets: (Array.isArray(s?.bullets) ? s.bullets : []).slice(0, 8).map((p: any) => clip(p, 400)).filter(Boolean),

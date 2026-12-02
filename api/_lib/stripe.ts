@@ -68,14 +68,17 @@ export function isValidSessionId(id: unknown): id is string {
 function productOf(s: any): Product | null {
   const reportLink = process.env.STRIPE_PAYMENT_LINK_ID;
   const plannerLink = process.env.STRIPE_PLANNER_LINK_ID;
-  if (reportLink || plannerLink) {
+  const offerLink = process.env.STRIPE_PLANNER_OFFER_LINK_ID; // планер со скидкой после оплаты разборов
+  if (reportLink || plannerLink || offerLink) {
     if (reportLink && s.payment_link === reportLink) return 'reports';
     if (plannerLink && s.payment_link === plannerLink) return 'planner';
+    if (offerLink && s.payment_link === offerLink) return 'planner';
     return null;
   }
   const amount = Number(s.amount_total);
   if (amount === Number(process.env.REPORTS_PRICE_CENTS || 500)) return 'reports';
   if (amount === Number(process.env.PLANNER_PRICE_CENTS || 990)) return 'planner';
+  if (amount === Number(process.env.PLANNER_OFFER_PRICE_CENTS || 490)) return 'planner';
   return null;
 }
 

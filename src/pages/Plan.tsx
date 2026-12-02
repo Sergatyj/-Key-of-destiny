@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react';
 import { defaultTargetYear } from '../../shared/suicai';
 import { PLANNER_PRICE, paymentUrl } from '../api';
+import PlannerShowcase from '../components/PlannerShowcase';
 import Seal from '../components/Seal';
+import { OFFER_LINK, OFFER_PRICE, fmtTimer, useOffer } from '../offer';
 import { useReveal } from '../components/useReveal';
 
 const YEAR = defaultTargetYear();
 
 function BuyPlanner({ children, className = '' }: { children?: React.ReactNode; className?: string }) {
-  const url = paymentUrl('planner');
+  const offer = useOffer() > 0;
+  const url = offer ? OFFER_LINK : paymentUrl('planner');
+  const price = offer ? OFFER_PRICE : PLANNER_PRICE;
   return (
     <a
       className={`btn btn-gold btn-lg ${className}`}
@@ -19,12 +23,38 @@ function BuyPlanner({ children, className = '' }: { children?: React.ReactNode; 
         }
       }}
     >
-      {children || `Проложить мой маршрут · ${PLANNER_PRICE}`}
+      {children || `Проложить мой маршрут · ${price}`}
     </a>
   );
 }
 
 /** Лонгрид-продажник «Маршрут к цели». */
+function OfferStrip() {
+  const left = useOffer();
+  if (!left) return null;
+  return (
+    <div className="offer-strip no-print">
+      Ваша цена <b>{OFFER_PRICE}</b> вместо <s>{PLANNER_PRICE}</s> — ещё <b>{fmtTimer(left)}</b>
+    </div>
+  );
+}
+
+function OfferPrice() {
+  const left = useOffer();
+  if (!left) return <div className="price-value">{PLANNER_PRICE}</div>;
+  return (
+    <>
+      <div className="offer-timer center-timer">
+        <span>Ваша специальная цена сгорит через</span>
+        <b>{fmtTimer(left)}</b>
+      </div>
+      <div className="price-value">
+        <s className="old-price">{PLANNER_PRICE}</s> {OFFER_PRICE}
+      </div>
+    </>
+  );
+}
+
 export default function Plan() {
   useReveal();
   const [sticky, setSticky] = useState(false);
@@ -40,6 +70,7 @@ export default function Plan() {
 
   return (
     <main className="longread">
+      <OfferStrip />
       <nav className="topbar lr-top no-print">
         <a href="/" className="brand">
           <img src="/seal-256.png" alt="" width={36} height={36} />
@@ -102,6 +133,32 @@ export default function Plan() {
             <p>Срыв случится. Всегда. Вопрос не «будет ли шторм», а «что я сделаю, когда он начнётся». Без ответа первый же шторм разворачивает корабль.</p>
           </div>
         </div>
+
+        <h2 data-reveal>Моя история: от нуля до 200 человек</h2>
+        <p data-reveal>
+          Расскажу, почему я вообще верю в этот метод. Несколько лет назад я занимался сетевым бизнесом. И поставил себе цель, которая тогда казалась почти
+          безумной: <b>за год привести в свою команду 200 человек.</b>
+        </p>
+        <p data-reveal>
+          На старте у меня было ровно <b>ноль</b>. Ни одного партнёра. Ни команды, ни связей, ни понимания, откуда эти 200 человек вообще возьмутся. Честно — было
+          страшно. Цифра 200 смотрела на меня с листа бумаги, и внутренний голос говорил: «Ты серьёзно?»
+        </p>
+        <p data-reveal>
+          И тогда я сделал то, чего не делал никогда раньше. Я не стал «просто стараться». Я сел и <b>написал маршрут</b>. Сначала — конечную точку: 200 человек в
+          команде к концу года. А потом пошёл назад, месяц за месяцем: сколько людей должно быть у меня к концу ноября? К концу сентября? К концу марта? И главное — что
+          конкретно я делаю в каждом месяце, чтобы получить этот результат.
+        </p>
+        <p data-reveal>
+          Каждый месяц я открывал план и сверялся с картой. Если отставал — видел это сразу, а не в декабре, когда уже поздно. Если был впереди — понимал, что
+          работает, и делал больше этого. Огромная пугающая цифра превратилась в понятные шаги на эту неделю.
+        </p>
+        <blockquote className="lr-quote" data-reveal>
+          Результат: больше 200 человек в команде. И не за год — быстрее.
+        </blockquote>
+        <p data-reveal>
+          Я не стал другим человеком. У меня не появилось больше часов в сутках. Изменилось одно: <b>у меня появилась карта.</b> Я точно знал, где я должен быть в конце
+          каждого месяца и что для этого сделать сегодня. Именно этот метод лежит в основе планера «Маршрут к цели», который мы для вас сделали.
+        </p>
 
         <h2 data-reveal>Что делают те, кто доходит</h2>
         <p data-reveal>
@@ -171,10 +228,12 @@ export default function Plan() {
           <p className="muted small">17 страниц A4 в стиле «Код судьбы». Скачайте PDF, распечатайте, повесьте карту маршрута на видное место. PDF можно отправить себе на почту.</p>
         </div>
 
+        <PlannerShowcase />
+
         <section id="offer" className="card price lr-offer" data-reveal>
           <p className="eyebrow">Новогодняя цена</p>
           <p className="lr-compare">Час работы коуча по постановке целей часто стоит от 50 € — и план вы всё равно пишете сами.</p>
-          <div className="price-value">{PLANNER_PRICE}</div>
+          <OfferPrice />
           <p className="price-per">персональный планер на {YEAR} год</p>
           <BuyPlanner />
           <p className="small muted">Безопасная оплата через Stripe · карта, Apple Pay, Google Pay</p>
@@ -210,7 +269,7 @@ export default function Plan() {
       </article>
 
       <div className={`sticky-cta no-print ${sticky ? 'show' : ''}`}>
-        <BuyPlanner className="btn-block">Проложить маршрут · {PLANNER_PRICE}</BuyPlanner>
+        <BuyPlanner className="btn-block" />
       </div>
     </main>
   );
