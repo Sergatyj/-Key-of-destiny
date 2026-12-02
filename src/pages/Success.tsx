@@ -29,6 +29,7 @@ import Seal from '../components/Seal';
 import Decoding from '../components/Spinner';
 import OfferBanner from '../components/OfferBanner';
 import { useReveal } from '../components/useReveal';
+import { tr, useLang } from '../lang';
 
 type State = 'checking' | 'nosession' | 'error' | 'ready' | 'generating' | 'report' | 'planner';
 
@@ -43,34 +44,45 @@ function initialSession(): string | null {
 }
 
 export function Upsell({ product }: { product: Product }) {
+  const lang = useLang();
   if (product === 'planner') {
     return (
       <section className="card upsell no-print" data-reveal>
-        <p className="eyebrow">Следующий шаг</p>
-        <h2>Знать свой код мало — нужен маршрут</h2>
+        <p className="eyebrow">{tr(lang, 'Следующий шаг', 'Наступний крок')}</p>
+        <h2>{tr(lang, 'Знать свой код мало — нужен маршрут', 'Знати свій код замало — потрібен маршрут')}</h2>
         <p>
-          Капитан без проложенного курса болтается от берега к берегу. Получите персональный план на год: цель, 4 квартальные вехи и 12 месяцев шагов — с
-          учётом вашего кода судьбы. Красивый PDF для печати.
+          {tr(
+            lang,
+            'Капитан без проложенного курса болтается от берега к берегу. Получите персональный план на год: цель, 4 квартальные вехи и 12 месяцев шагов — с учётом вашего кода судьбы. Красивый PDF для печати.',
+            'Капітана без прокладеного курсу кидає від берега до берега. Отримайте персональний план на рік: мета, 4 квартальні віхи та 12 місяців кроків — з урахуванням вашого коду долі. Гарний PDF для друку.',
+          )}
         </p>
         <a className="btn btn-gold btn-lg" href="/plan">
-          Проложить маршрут на год · {PLANNER_PRICE}
+          {tr(lang, 'Проложить маршрут на год', 'Прокласти маршрут на рік')} · {PLANNER_PRICE}
         </a>
       </section>
     );
   }
   return (
     <section className="card upsell no-print" data-reveal>
-      <p className="eyebrow">Дополните маршрут</p>
-      <h2>Узнайте свой код судьбы — и код ваших детей</h2>
-      <p>2 персональных разбора по методике Сюцай: суперсила, миссия, прогноз на год. Для детей — таланты и что развивать.</p>
+      <p className="eyebrow">{tr(lang, 'Дополните маршрут', 'Доповніть маршрут')}</p>
+      <h2>{tr(lang, 'Узнайте свой код судьбы — и код ваших детей', 'Дізнайтеся свій код долі — і код ваших дітей')}</h2>
+      <p>
+        {tr(
+          lang,
+          '2 персональных разбора по методике Сюцай: суперсила, миссия, прогноз на год. Для детей — таланты и что развивать.',
+          '2 персональні розбори за методикою Сюцай: суперсила, місія, прогноз на рік. Для дітей — таланти й що розвивати.',
+        )}
+      </p>
       <a className="btn btn-gold btn-lg" href="/">
-        2 разбора · {PRICE_LABEL}
+        {tr(lang, '2 разбора', '2 розбори')} · {PRICE_LABEL}
       </a>
     </section>
   );
 }
 
 export default function Success() {
+  const lang = useLang();
   const [sessionId] = useState(initialSession);
   const [state, setState] = useState<State>(sessionId ? 'checking' : 'nosession');
   const [info, setInfo] = useState<SessionInfo | null>(null);
@@ -83,7 +95,7 @@ export default function Success() {
   const [name, setName] = useState('');
   const [date, setDate] = useState(loadPendingDate);
   const [kind, setKind] = useState<ReportKind>('self');
-  useReveal([state]);
+  useReveal([state, lang]);
 
   const refresh = () => {
     if (!sessionId) return;
@@ -104,13 +116,13 @@ export default function Success() {
   const submitReport = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!sessionId) return;
-    if (!name.trim()) return setError('Укажите имя');
-    if (!parseDate(date)) return setError('Укажите корректную дату рождения');
+    if (!name.trim()) return setError(tr(lang, 'Укажите имя', "Вкажіть ім'я"));
+    if (!parseDate(date)) return setError(tr(lang, 'Укажите корректную дату рождения', 'Вкажіть правильну дату народження'));
     setError('');
     setState('generating');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     try {
-      const res = await createReport(sessionId, name.trim(), date, kind);
+      const res = await createReport(sessionId, name.trim(), date, kind, lang);
       const saved = { report: res.report, token: res.token };
       saveReport(saved);
       setReports(loadReports());
@@ -131,7 +143,7 @@ export default function Success() {
     setState('generating');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     try {
-      const res = await createPlanner(sessionId, input);
+      const res = await createPlanner(sessionId, input, lang);
       const saved = { planner: res.planner, token: res.token };
       savePlanner(saved);
       setPlanners(loadPlanners());
@@ -158,16 +170,16 @@ export default function Success() {
   const SavedList = () =>
     reports.length + planners.length > 0 ? (
       <section className="card" data-reveal>
-        <h3 className="card-title">Ваши документы</h3>
+        <h3 className="card-title">{tr(lang, 'Ваши документы', 'Ваші документи')}</h3>
         <div className="saved">
           {planners.map((s) => (
             <button key={s.planner.id} className="saved-item" onClick={() => open(s)}>
               <span className="saved-kind">⚓︎</span>
               <span>
-                <b>Маршрут к цели {s.planner.year}</b>
+                <b>{tr(lang, 'Маршрут к цели', 'Маршрут до мети')} {s.planner.year}</b>
                 <small>{s.planner.input.name}</small>
               </span>
-              <span className="saved-open">Открыть →</span>
+              <span className="saved-open">{tr(lang, 'Открыть →', 'Відкрити →')}</span>
             </button>
           ))}
           {reports.map((s) => (
@@ -177,7 +189,7 @@ export default function Success() {
                 <b>{s.report.name}</b>
                 <small>{formatDateRu(s.report.calc.birthDate)}</small>
               </span>
-              <span className="saved-open">Открыть →</span>
+              <span className="saved-open">{tr(lang, 'Открыть →', 'Відкрити →')}</span>
             </button>
           ))}
         </div>
@@ -188,7 +200,7 @@ export default function Success() {
   const BuyMore = () =>
     paymentUrl(product) ? (
       <a className="btn btn-gold" href={paymentUrl(product)}>
-        {product === 'planner' ? `Ещё один планер · ${PLANNER_PRICE}` : `Купить ещё 2 разбора · ${PRICE_LABEL}`}
+        {product === 'planner' ? `${tr(lang, 'Ещё один планер', 'Ще один планер')} · ${PLANNER_PRICE}` : `${tr(lang, 'Купить ещё 2 разбора', 'Купити ще 2 розбори')} · ${PRICE_LABEL}`}
       </a>
     ) : null;
 
@@ -197,12 +209,12 @@ export default function Success() {
       <nav className="topbar no-print">
         <a href="/" className="brand">
           <img src="/seal-256.png" alt="" width={36} height={36} />
-          <span>Код судьбы</span>
+          <span>{tr(lang, 'Код судьбы', 'Код долі')}</span>
         </a>
         {info && state !== 'checking' && (
-          <span className="credits" title="Осталось по этой оплате">
-            {info.demo ? 'ДЕМО · ' : ''}
-            {info.product === 'planner' ? 'планеров' : 'разборов'}: <b>{info.remaining}</b>
+          <span className="credits" title={tr(lang, 'Осталось по этой оплате', 'Залишилося за цією оплатою')}>
+            {info.demo ? tr(lang, 'ДЕМО · ', 'ДЕМО · ') : ''}
+            {info.product === 'planner' ? tr(lang, 'планеров', 'планерів') : tr(lang, 'разборов', 'розборів')}: <b>{info.remaining}</b>
           </span>
         )}
       </nav>
@@ -212,14 +224,14 @@ export default function Success() {
       {state === 'nosession' && (
         <section className="card center" data-reveal>
           <Seal size="sm" />
-          <h1>Документы откроются после оплаты</h1>
-          <p className="muted">Выберите, что вам нужно:</p>
+          <h1>{tr(lang, 'Документы откроются после оплаты', 'Документи відкриються після оплати')}</h1>
+          <p className="muted">{tr(lang, 'Выберите, что вам нужно:', 'Оберіть, що вам потрібно:')}</p>
           <div className="stack-btns">
             <a className="btn btn-gold" href="/">
-              2 разбора по дате рождения · {PRICE_LABEL}
+              {tr(lang, '2 разбора по дате рождения', '2 розбори за датою народження')} · {PRICE_LABEL}
             </a>
             <a className="btn btn-ghost" href="/plan">
-              Маршрут к цели на год · {PLANNER_PRICE}
+              {tr(lang, 'Маршрут к цели на год', 'Маршрут до мети на рік')} · {PLANNER_PRICE}
             </a>
           </div>
           <SavedList />
@@ -228,11 +240,17 @@ export default function Success() {
 
       {state === 'error' && (
         <section className="card center" data-reveal>
-          <h1>Не удалось проверить оплату</h1>
+          <h1>{tr(lang, 'Не удалось проверить оплату', 'Не вдалося перевірити оплату')}</h1>
           <p className="error">{error}</p>
-          <p className="muted">Если оплата прошла только что, подождите минуту и нажмите «Проверить снова». Если проблема осталась — напишите нам и приложите чек от Stripe.</p>
+          <p className="muted">
+            {tr(
+              lang,
+              'Если оплата прошла только что, подождите минуту и нажмите «Проверить снова». Если проблема осталась — напишите нам и приложите чек от Stripe.',
+              'Якщо оплата пройшла щойно, зачекайте хвилину й натисніть «Перевірити знову». Якщо проблема залишилася — напишіть нам і додайте чек від Stripe.',
+            )}
+          </p>
           <button className="btn btn-gold" onClick={refresh}>
-            Проверить снова
+            {tr(lang, 'Проверить снова', 'Перевірити знову')}
           </button>
           <SavedList />
         </section>
@@ -245,7 +263,7 @@ export default function Success() {
           <div className="after-report no-print">
             {info?.product === 'reports' && info.remaining > 0 ? (
               <button className="btn btn-gold btn-lg" onClick={() => setState('ready')}>
-                Сделать ещё разбор (осталось {info.remaining})
+                {tr(lang, 'Сделать ещё разбор (осталось', 'Зробити ще розбір (залишилося')} {info.remaining})
               </button>
             ) : (
               <SavedList />
@@ -265,17 +283,17 @@ export default function Success() {
         <>
           <section className="section-head center" data-reveal>
             <Seal size="sm" />
-            <p className="eyebrow">Спасибо за оплату</p>
+            <p className="eyebrow">{tr(lang, 'Спасибо за оплату', 'Дякуємо за оплату')}</p>
             <h1>
               {info.remaining <= 0 ? (
-                info.product === 'planner' ? 'Ваш планер уже создан' : 'Все разборы использованы'
+                info.product === 'planner' ? tr(lang, 'Ваш планер уже создан', 'Ваш планер уже створено') : tr(lang, 'Все разборы использованы', 'Усі розбори використано')
               ) : info.product === 'planner' ? (
                 <>
-                  Проложим ваш <span className="gold-text">маршрут к цели</span>
+                  {tr(lang, 'Проложим ваш', 'Прокладемо ваш')} <span className="gold-text">{tr(lang, 'маршрут к цели', 'маршрут до мети')}</span>
                 </>
               ) : (
                 <>
-                  Доступно разборов: <span className="gold-text">{info.remaining}</span>
+                  {tr(lang, 'Доступно разборов:', 'Доступно розборів:')} <span className="gold-text">{info.remaining}</span>
                 </>
               )}
             </h1>
@@ -285,21 +303,23 @@ export default function Success() {
 
           {info.remaining > 0 && info.product === 'reports' && (
             <form className="card order-form" onSubmit={submitReport} data-reveal>
-              <div className="kind-switch" role="radiogroup" aria-label="Для кого разбор">
+              <div className="kind-switch" role="radiogroup" aria-label={tr(lang, 'Для кого разбор', 'Для кого розбір')}>
                 <button type="button" role="radio" aria-checked={kind === 'self'} className={kind === 'self' ? 'on' : ''} onClick={() => setKind('self')}>
-                  ☉ Для себя
+                  ☉ {tr(lang, 'Для себя', 'Для себе')}
                 </button>
                 <button type="button" role="radio" aria-checked={kind === 'child'} className={kind === 'child' ? 'on' : ''} onClick={() => setKind('child')}>
-                  ☽ Для ребёнка
+                  ☽ {tr(lang, 'Для ребёнка', 'Для дитини')}
                 </button>
               </div>
-              <label htmlFor="name">{kind === 'child' ? 'Имя ребёнка' : 'Ваше имя'}</label>
-              <input id="name" autoComplete={kind === 'self' ? 'given-name' : 'off'} maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder={kind === 'child' ? 'Например, Мария' : 'Например, Анна'} required />
-              <label htmlFor="dob">Дата рождения</label>
+              <label htmlFor="name">{kind === 'child' ? tr(lang, 'Имя ребёнка', "Ім'я дитини") : tr(lang, 'Ваше имя', "Ваше ім'я")}</label>
+              <input id="name" autoComplete={kind === 'self' ? 'given-name' : 'off'} maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder={kind === 'child' ? tr(lang, 'Например, Мария', 'Наприклад, Марія') : tr(lang, 'Например, Анна', 'Наприклад, Анна')} required />
+              <label htmlFor="dob">{tr(lang, 'Дата рождения', 'Дата народження')}</label>
               <input id="dob" type="date" min="1900-01-01" max="2100-12-31" value={date} onChange={(e) => setDate(e.target.value)} required />
               {error && <p className="error">{error}</p>}
-              <button className="btn btn-gold btn-lg btn-block">Получить разбор</button>
-              <p className="small muted center">Будет использован 1 разбор из {info.remaining}.</p>
+              <button className="btn btn-gold btn-lg btn-block">{tr(lang, 'Получить разбор', 'Отримати розбір')}</button>
+              <p className="small muted center">
+                {tr(lang, 'Будет использован 1 разбор из', 'Буде використано 1 розбір із')} {info.remaining}.
+              </p>
             </form>
           )}
 

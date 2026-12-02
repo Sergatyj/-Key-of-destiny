@@ -1,11 +1,15 @@
+import { tr, useLang } from '../lang';
 import { useState } from 'react';
-import { CONSCIOUSNESS, DIGIT, MISSION, PERSONAL_YEAR, type SuicaiCalc } from '../../shared/suicai';
+import type { SuicaiCalc } from '../../shared/suicai';
+import { tables } from '../../shared/tables';
 
 export function Medallions({ calc }: { calc: SuicaiCalc }) {
+  const lang = useLang();
+  const { CONSCIOUSNESS, MISSION, PERSONAL_YEAR } = tables(lang);
   const items = [
-    { n: calc.consciousness, label: 'Число сознания', sub: CONSCIOUSNESS[calc.consciousness].title },
-    { n: calc.mission, label: 'Число миссии', sub: MISSION[calc.mission].title },
-    { n: calc.personalYear, label: `Ваш ${calc.targetYear} год`, sub: PERSONAL_YEAR[calc.personalYear].title },
+    { n: calc.consciousness, label: tr(lang, 'Число сознания', 'Число свідомості'), sub: CONSCIOUSNESS[calc.consciousness].title },
+    { n: calc.mission, label: tr(lang, 'Число миссии', 'Число місії'), sub: MISSION[calc.mission].title },
+    { n: calc.personalYear, label: tr(lang, `Ваш ${calc.targetYear} год`, `Ваш ${calc.targetYear} рік`), sub: PERSONAL_YEAR[calc.personalYear].title },
   ];
   return (
     <div className="medallions">
@@ -23,11 +27,13 @@ export function Medallions({ calc }: { calc: SuicaiCalc }) {
 const ORDER = [1, 4, 7, 2, 5, 8, 3, 6, 9];
 
 export function MatrixGrid({ calc, interactive = true }: { calc: SuicaiCalc; interactive?: boolean }) {
+  const lang = useLang();
+  const { DIGIT } = tables(lang);
   const [active, setActive] = useState<number | null>(null);
   const d = active ?? null;
   return (
     <div className="matrix-wrap">
-      <div className="matrix" role="list" aria-label="Матрица цифр даты рождения">
+      <div className="matrix" role="list" aria-label={tr(lang, 'Матрица цифр даты рождения', 'Матриця цифр дати народження')}>
         {ORDER.map((n, i) => {
           const c = calc.counts[n];
           return (
@@ -38,7 +44,7 @@ export function MatrixGrid({ calc, interactive = true }: { calc: SuicaiCalc; int
               className={`cell ${c ? (c > 1 ? 'strong' : 'has') : 'empty'} ${active === n ? 'active' : ''}`}
               style={{ animationDelay: `${0.05 * i}s` }}
               onClick={() => interactive && setActive(active === n ? null : n)}
-              aria-label={`Цифра ${n}: ${c ? `${c} раз` : 'нет'}`}
+              aria-label={`${tr(lang, 'Цифра', 'Цифра')} ${n}: ${c ? `${c} ${tr(lang, 'раз', 'раз')}` : tr(lang, 'нет', 'немає')}`}
             >
               <span className="cell-val">{c ? String(n).repeat(c) : '—'}</span>
               <span className="cell-name">{DIGIT[n].name}</span>
@@ -50,7 +56,7 @@ export function MatrixGrid({ calc, interactive = true }: { calc: SuicaiCalc; int
         <p className="matrix-hint">
           {d
             ? `${d} — ${DIGIT[d].name}: ${calc.counts[d] === 0 ? DIGIT[d].missing : calc.counts[d] > 1 ? DIGIT[d].strong : DIGIT[d].present}.`
-            : 'Нажмите на ячейку, чтобы узнать значение цифры.'}
+            : tr(lang, 'Нажмите на ячейку, чтобы узнать значение цифры.', 'Натисніть на клітинку, щоб дізнатися значення цифри.')}
         </p>
       )}
     </div>

@@ -1,5 +1,6 @@
 import type { Report } from '../shared/report';
 import type { ReportKind } from '../shared/suicai';
+import type { Lang } from '../shared/lang';
 
 import type { Planner, PlannerInput } from '../shared/planner';
 
@@ -26,18 +27,18 @@ export interface SessionInfo {
 
 export const getSession = (id: string) => call<SessionInfo>(`/api/session?session_id=${encodeURIComponent(id)}`);
 
-export const createReport = (sessionId: string, name: string, birthDate: string, kind: ReportKind) =>
+export const createReport = (sessionId: string, name: string, birthDate: string, kind: ReportKind, lang: Lang) =>
   call<{ report: Report; token: string; remaining: number }>('/api/report', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ sessionId, name, birthDate, kind }),
+    body: JSON.stringify({ sessionId, name, birthDate, kind, lang }),
   });
 
-export const createPlanner = (sessionId: string, input: PlannerInput) =>
+export const createPlanner = (sessionId: string, input: PlannerInput, lang: Lang) =>
   call<{ planner: Planner; token: string; remaining: number }>('/api/planner', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ sessionId, ...input }),
+    body: JSON.stringify({ sessionId, ...input, lang }),
   });
 
 export async function downloadPdf(token: string, fileName: string) {

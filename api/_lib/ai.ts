@@ -1,6 +1,8 @@
 // Генерация развёрнутого разбора через Claude.
 import { CHILD, CONSCIOUSNESS, DIGIT, MISSION, PERSONAL_YEAR, PURPOSE, REPORT_QUESTIONS, YEAR_AREAS, formatDateRu, type ReportKind, type SuicaiCalc } from '../../shared/suicai.js';
 import { z } from 'zod';
+import type { Lang } from '../../shared/lang.js';
+import { tables } from '../../shared/tables.js';
 import type { ReportSection } from '../../shared/report.js';
 import { generateJson } from './claude.js';
 
@@ -72,7 +74,7 @@ ${digitLines}
   return s;
 }
 
-function prompt(calc: SuicaiCalc, name: string, kind: ReportKind): string {
+function prompt(calc: SuicaiCalc, name: string, kind: ReportKind, lang: Lang): string {
   const who =
     kind === 'child'
       ? 'Разбор делается для РЕБЁНКА. Читает его родитель. Обращайся к родителю на «вы», о ребёнке говори по имени.'
@@ -85,7 +87,16 @@ ${who}
 ${facts(calc, kind)}
 
 Сделай персональный разбор «Код судьбы». Разделы (ровно в этом порядке, каждый — отдельная секция; «год прогноза» = ${calc.targetYear}):
-${REPORT_QUESTIONS[kind].map((q, i) => `${i + 1}. ${q.replace('в году прогноза', `в ${calc.targetYear} году`).replace('на год', `на ${calc.targetYear} год`)}`).join('\n')}
+${tables(lang)
+  .REPORT_QUESTIONS[kind].map(
+    (q, i) =>
+      `${i + 1}. ${q
+        .replace('в году прогноза', `в ${calc.targetYear} году`)
+        .replace('на год', `на ${calc.targetYear} год`)
+        .replace('у році прогнозу', `у ${calc.targetYear} році`)
+        .replace('на рік', `на ${calc.targetYear} рік`)}`,
+  )
+  .join('\n')}
 
 Требования:
 - В каждой секции 2–3 абзаца по 2–4 предложения и, где уместно, 3–5 коротких пунктов (bullets) с конкретными действиями.
@@ -93,6 +104,7 @@ ${REPORT_QUESTIONS[kind].map((q, i) => `${i + 1}. ${q.replace('в году пр�
 - ${kind === 'child' ? 'Давай конкретные идеи кружков, игр, занятий и фраз, которые помогут родителю; учитывай возраст ребёнка.' : `Разделы про миссию, предназначение, самореализацию, навыки и обучение — максимально конкретные: названия профессий, навыков, направлений обучения, первые шаги. Прогноз на ${calc.targetYear} год дай отдельно по деньгам и карьере, отношениям и любви, здоровью и энергии; в разделе по сезонам распиши зиму, весну, лето, осень и назови 3 лучших месяца для важных дел.`}
 - Тон: вдохновляющий, уважительный, без запугивания, без мистических угроз. Никаких медицинских, юридических и финансовых гарантий.
 - Не используй Markdown, эмодзи и символы * # в тексте.
+- ЯЗЫК ОТВЕТА: ${lang === 'uk' ? 'весь текст (заголовки разделов, абзацы, пункты, title, intro, affirmation) — на УКРАИНСКОМ языке, литературный украинский без суржика, обращение на «ви». Исходные данные выше на русском — переведи смысл.' : 'русский.'}
 - title — короткий заголовок с именем (до 60 символов). intro — 2–3 предложения. affirmation — одна сильная фраза-аффирмация.`;
 }
 
@@ -116,10 +128,10 @@ function sanitize(raw: any): AiReport {
   };
 }
 
-export async function generateAiReport(calc: SuicaiCalc, name: string, kind: ReportKind): Promise<AiReport> {
+export async function generateAiReport(calc: SuicaiCalc, name: string, kind: ReportKind, lang: Lang = 'ru'): Promise<AiReport> {
   const raw = await generateJson({
     system: SYSTEM,
-    user: prompt(calc, name, kind),
+    user: prompt(calc, name, kind, lang),
     jsonSchema: schema,
     zod: zSchema,
     maxTokens: 24000,

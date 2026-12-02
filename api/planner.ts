@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { validatePlannerInput, type Planner } from '../shared/planner.js';
 import { calculate } from '../shared/suicai.js';
+import { toLang } from '../shared/lang.js';
 import { body, route } from './_lib/http.js';
 import { basePlanner, generateAiPlanner } from './_lib/plannerAi.js';
 import { HttpError, getPaidSession, setCounters, withSessionLock } from './_lib/stripe.js';
@@ -15,6 +16,7 @@ export default route(
     const input = validatePlannerInput(b);
     if (typeof input === 'string') throw new HttpError(400, input);
 
+    const lang = toLang(b.lang);
     const paid = await getPaidSession(b.sessionId);
     if (paid.product !== 'planner') throw new HttpError(403, 'Эта оплата — за разборы, а не за планер');
 
@@ -27,7 +29,7 @@ export default route(
       let body_;
       let source: Planner['source'] = 'ai';
       try {
-        body_ = await generateAiPlanner(input, calc);
+        body_ = await generateAiPlanner(input, calc, lang);
       } catch (e) {
         console.error('AI planner failed:', e);
         if (process.env.REQUIRE_AI === 'true') {
@@ -37,7 +39,7 @@ export default route(
         body_ = basePlanner(input, calc);
         source = 'base';
       }
-      const planner: Planner = { id: randomUUID(), input, calc, year: calc.targetYear, ...body_, generatedAt: new Date().toISOString(), source };
+      const planner: Planner = { id: randomUUID(), lang, input, calc, year: calc.targetYear, ...body_, generatedAt: new Date().toISOString(), source };
       res.json({ planner, token: makeToken({ sessionId: paid.sessionId, type: 'planner', doc: planner }), remaining: Math.max(0, fresh.limit - fresh.used - 1) });
     });
   },

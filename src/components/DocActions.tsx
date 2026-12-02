@@ -1,3 +1,4 @@
+import { tr, useLang } from '../lang';
 import { useState } from 'react';
 import { downloadPdf } from '../api';
 
@@ -22,6 +23,7 @@ async function copyText(text: string) {
 
 /** Кнопки документа: PDF, копирование, печать. */
 export default function DocActions(props: { token: string; fileName: string; text: () => string; pdfLabel?: string }) {
+  const lang = useLang();
   const [busy, setBusy] = useState<Busy>('');
   const [toast, setToast] = useState('');
 
@@ -34,7 +36,7 @@ export default function DocActions(props: { token: string; fileName: string; tex
     setBusy('pdf');
     try {
       await downloadPdf(props.token, props.fileName);
-      flash('PDF сохранён');
+      flash(tr(lang, 'PDF сохранён', 'PDF збережено'));
     } catch (e: any) {
       flash(e.message);
     } finally {
@@ -46,13 +48,13 @@ export default function DocActions(props: { token: string; fileName: string; tex
     <>
       <div className="actions no-print" data-reveal>
         <button className="btn btn-gold" onClick={onPdf} disabled={busy !== ''}>
-          {busy === 'pdf' ? 'Готовим PDF…' : props.pdfLabel || '⬇ Скачать PDF'}
+          {busy === 'pdf' ? tr(lang, 'Готовим PDF…', 'Готуємо PDF…') : props.pdfLabel || tr(lang, '⬇ Скачать PDF', '⬇ Завантажити PDF')}
         </button>
-        <button className="btn btn-ghost" onClick={async () => flash((await copyText(props.text())) ? 'Текст скопирован' : 'Не удалось скопировать')}>
-          ⧉ Скопировать текст
+        <button className="btn btn-ghost" onClick={async () => flash((await copyText(props.text())) ? tr(lang, 'Текст скопирован', 'Текст скопійовано') : tr(lang, 'Не удалось скопировать', 'Не вдалося скопіювати'))}>
+          ⧉ {tr(lang, 'Скопировать текст', 'Скопіювати текст')}
         </button>
         <button className="btn btn-ghost" onClick={() => window.print()}>
-          ⎙ Распечатать
+          ⎙ {tr(lang, 'Распечатать', 'Роздрукувати')}
         </button>
       </div>
 

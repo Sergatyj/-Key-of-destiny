@@ -1,9 +1,13 @@
+import { tr, useLang } from '../lang';
 import { useState } from 'react';
-import { PLANNER_LIMITS, SPHERES, type Sphere } from '../../shared/planner';
+import { PLANNER_LIMITS, type Sphere } from '../../shared/planner';
+import { tables } from '../../shared/tables';
 import { loadPendingPlanner, savePendingPlanner, type PendingPlanner } from '../api';
 
 /** Шаг 1 перед оплатой планера: сфера, ниша и цель. Сохраняется на устройстве и подставляется после оплаты. */
 export default function PlannerPrefill() {
+  const lang = useLang();
+  const { SPHERES } = tables(lang);
   const [f, setF] = useState<PendingPlanner>(() => ({ sphere: 'money', ...loadPendingPlanner() }));
   const set = (k: keyof PendingPlanner) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const next = { ...f, [k]: e.target.value };
@@ -13,8 +17,8 @@ export default function PlannerPrefill() {
   };
   return (
     <div className="prefill" id="planner-prefill">
-      <p className="eyebrow">Шаг 1 · расскажите о своей цели</p>
-      <label htmlFor="pf-sphere">Сфера</label>
+      <p className="eyebrow">{tr(lang, 'Шаг 1 · расскажите о своей цели', 'Крок 1 · розкажіть про свою мету')}</p>
+      <label htmlFor="pf-sphere">{tr(lang, 'Сфера', 'Сфера')}</label>
       <select id="pf-sphere" value={f.sphere} onChange={set('sphere')}>
         {(Object.keys(SPHERES) as Sphere[]).map((k) => (
           <option key={k} value={k}>
@@ -22,12 +26,14 @@ export default function PlannerPrefill() {
           </option>
         ))}
       </select>
-      <label htmlFor="pf-niche">Ваша ниша — чем вы занимаетесь</label>
-      <input id="pf-niche" maxLength={PLANNER_LIMITS.niche} value={f.niche || ''} onChange={set('niche')} placeholder="Например: сетевой бизнес, маникюр, IT" />
-      <label htmlFor="pf-goal">Чего хотите достичь к 31 декабря</label>
-      <textarea id="pf-goal" rows={2} maxLength={PLANNER_LIMITS.goal} value={f.goal || ''} onChange={set('goal')} placeholder="Например: 200 человек в команде и 3000 € в месяц" />
-      <p className="need-hint">Заполните нишу и цель — по ним мы построим планер и пример заполнения именно для вас ↑</p>
-      <p className="eyebrow step2">Шаг 2 · оплата</p>
+      <label htmlFor="pf-niche">{tr(lang, 'Ваша ниша — чем вы занимаетесь', 'Ваша ніша — чим ви займаєтеся')}</label>
+      <input id="pf-niche" maxLength={PLANNER_LIMITS.niche} value={f.niche || ''} onChange={set('niche')} placeholder={tr(lang, 'Например: сетевой бизнес, маникюр, IT', 'Наприклад: мережевий бізнес, манікюр, IT')} />
+      <label htmlFor="pf-goal">{tr(lang, 'Чего хотите достичь к 31 декабря', 'Чого хочете досягти до 31 грудня')}</label>
+      <textarea id="pf-goal" rows={2} maxLength={PLANNER_LIMITS.goal} value={f.goal || ''} onChange={set('goal')} placeholder={tr(lang, 'Например: 200 человек в команде и 3000 € в месяц', 'Наприклад: 200 людей у команді та 3000 € на місяць')} />
+      <p className="need-hint">
+        {tr(lang, 'Заполните нишу и цель — по ним мы построим планер и пример заполнения именно для вас ↑', 'Заповніть нішу та мету — за ними ми побудуємо планер і приклад заповнення саме для вас ↑')}
+      </p>
+      <p className="eyebrow step2">{tr(lang, 'Шаг 2 · оплата', 'Крок 2 · оплата')}</p>
     </div>
   );
 }

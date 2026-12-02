@@ -1,3 +1,4 @@
+import { tr, useLang } from '../lang';
 import { reportToText } from '../../shared/report';
 import { formatDateRu } from '../../shared/suicai';
 import { pdfName, type SavedReport } from '../api';
@@ -8,15 +9,16 @@ import { useReveal } from './useReveal';
 
 export default function ReportView({ saved }: { saved: SavedReport }) {
   const { report: r, token } = saved;
-  useReveal([r.id]);
+  const lang = useLang();
+  useReveal([r.id, lang]);
 
   return (
     <article className="report" id="report">
       <header className="report-head" data-reveal>
         <Seal size="sm" />
-        <p className="eyebrow">{r.kind === 'child' ? 'Разбор для ребёнка' : 'Персональный разбор'} · Сюцай</p>
+        <p className="eyebrow">{r.kind === 'child' ? tr(lang, 'Разбор для ребёнка', 'Розбір для дитини') : tr(lang, 'Персональный разбор', 'Персональний розбір')} · Сюцай</p>
         <h1 className="report-title">{r.title}</h1>
-        <p className="muted">Дата рождения: {formatDateRu(r.calc.birthDate)}</p>
+        <p className="muted">{tr(lang, 'Дата рождения', 'Дата народження')}: {formatDateRu(r.calc.birthDate)}</p>
       </header>
 
       <div data-reveal>
@@ -25,7 +27,7 @@ export default function ReportView({ saved }: { saved: SavedReport }) {
 
       <section className="card" data-reveal>
         <p className="lead">{r.intro}</p>
-        <h3 className="card-title">Матрица даты</h3>
+        <h3 className="card-title">{tr(lang, 'Матрица даты', 'Матриця дати')}</h3>
         <MatrixGrid calc={r.calc} />
       </section>
 
@@ -56,7 +58,7 @@ export default function ReportView({ saved }: { saved: SavedReport }) {
 
       <DocActions token={token} fileName={pdfName(r)} text={() => reportToText(r)} />
 
-      <p className="disclaimer">Разбор носит информационно-развлекательный характер и не заменяет консультацию специалиста.</p>
+      <p className="disclaimer">{tr(lang, 'Разбор носит информационно-развлекательный характер и не заменяет консультацию специалиста.', 'Розбір має інформаційно-розважальний характер і не замінює консультацію фахівця.')}</p>
 
     </article>
   );

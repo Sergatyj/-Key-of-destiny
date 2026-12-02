@@ -1,3 +1,4 @@
+import type { Lang } from './lang.js';
 // «Маршрут к цели» — персональный план на год по методу обратного планирования
 // (от результата в декабре назад к январю) + SMART-цель + планы «если… то…» (WOOP).
 import { cleanName } from './report.js';
@@ -47,6 +48,8 @@ export interface PlannerExample {
 
 export interface Planner {
   id: string;
+  /** Язык документа (по умолчанию русский). */
+  lang?: Lang;
   input: PlannerInput;
   calc: SuicaiCalc;
   year: number;
@@ -103,30 +106,34 @@ export function validatePlannerInput(b: Record<string, unknown>): PlannerInput |
 export const PLANNER_LIMITS = LIMITS;
 
 export function plannerToText(p: Planner): string {
+  const T = (ru: string, uk: string) => (p.lang === 'uk' ? uk : ru);
   const L: string[] = [];
   L.push(`${p.title.toUpperCase()}`, `${p.input.name} · ${formatDateRu(p.input.birthDate)}`, '');
-  L.push('ЦЕЛЬ', p.goalStatement, '', 'ЗАЧЕМ', p.why, '', 'КТО Я В КОНЦЕ ПУТИ', p.identity, '', '31 ДЕКАБРЯ', p.finishLine, '');
-  L.push('КВАРТАЛЫ');
-  p.quarters.forEach((q) => L.push(`◆ ${q.name}: ${q.milestone} (фокус: ${q.focus})`));
+  L.push(T('ЦЕЛЬ', 'МЕТА'), p.goalStatement, '', T('ЗАЧЕМ', 'НАВІЩО'), p.why, '', T('КТО Я В КОНЦЕ ПУТИ', 'ХТО Я НАПРИКІНЦІ ШЛЯХУ'), p.identity, '', T('31 ДЕКАБРЯ', '31 ГРУДНЯ'), p.finishLine, '');
+  L.push(T('КВАРТАЛЫ', 'КВАРТАЛИ'));
+  p.quarters.forEach((q) => L.push(`◆ ${q.name}: ${q.milestone} (${T('фокус', 'фокус')}: ${q.focus})`));
   L.push('');
   p.months.forEach((m) => {
-    L.push(`${m.month.toUpperCase()} — ${m.theme}`, `Результат месяца: ${m.milestone}`);
+    L.push(`${m.month.toUpperCase()} — ${m.theme}`, `${T('Результат месяца', 'Результат місяця')}: ${m.milestone}`);
     m.actions.forEach((a) => L.push(`  ☐ ${a}`));
-    L.push(`Измеряем: ${m.metric}`, `Энергия месяца: ${m.energy}`, '');
+    L.push(`${T('Измеряем', 'Вимірюємо')}: ${m.metric}`, `${T('Энергия месяца', 'Енергія місяця')}: ${m.energy}`, '');
   });
   if (p.example) {
     const e = p.example;
-    L.push(`КАК ЗАПОЛНЯТЬ — ПРИМЕР (${e.month.toUpperCase()})`);
-    e.weekTasks.forEach((t, i) => L.push(`  Неделя ${i + 1}: ${t}`));
-    L.push(`  Привычки для трекера: ${e.habits.join(', ')}`);
-    L.push(`  Итоги месяца: что получилось — ${e.review.done}; что мешало — ${e.review.blocked}; что изменю — ${e.review.change}; прогресс — ${e.review.progress}`);
+    L.push(`${T('КАК ЗАПОЛНЯТЬ — ПРИМЕР', 'ЯК ЗАПОВНЮВАТИ — ПРИКЛАД')} (${e.month.toUpperCase()})`);
+    e.weekTasks.forEach((t, i) => L.push(`  ${T('Неделя', 'Тиждень')} ${i + 1}: ${t}`));
+    L.push(`  ${T('Привычки для трекера', 'Звички для трекера')}: ${e.habits.join(', ')}`);
+    L.push(
+      `  ${T('Итоги месяца', 'Підсумки місяця')}: ${T('что получилось', 'що вдалося')} — ${e.review.done}; ${T('что мешало', 'що заважало')} — ${e.review.blocked}; ${T('что изменю', 'що зміню')} — ${e.review.change}; ${T('прогресс', 'прогрес')} — ${e.review.progress}`,
+    );
     e.tips.forEach((t) => L.push(`  • ${t}`));
     L.push('');
   }
-  L.push('ПРЕПЯТСТВИЯ И ПЛАН «ЕСЛИ… ТО…»');
+  L.push(T('ПРЕПЯТСТВИЯ И ПЛАН «ЕСЛИ… ТО…»', 'ПЕРЕШКОДИ ТА ПЛАН «ЯКЩО… ТО…»'));
   p.obstacles.forEach((o) => L.push(`  • ${o.obstacle} → ${o.ifThen}`));
-  L.push('', 'ЕЖЕНЕДЕЛЬНЫЙ РИТУАЛ');
+  L.push('', T('ЕЖЕНЕДЕЛЬНЫЙ РИТУАЛ', 'ЩОТИЖНЕВИЙ РИТУАЛ'));
   p.weeklyRitual.forEach((r) => L.push(`  • ${r}`));
-  L.push('', `«${p.affirmation}»`, '', 'Код судьбы · Маршрут к цели');
+  L.push('', `«${p.affirmation}»`, '', T('Код судьбы · Маршрут к цели', 'Код долі · Маршрут до мети'));
   return L.join('\n');
 }
+

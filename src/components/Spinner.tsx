@@ -1,4 +1,23 @@
+import { tr, useLang } from '../lang';
 import { useEffect, useState } from 'react';
+
+const PLANNER_STEPS_UK = [
+  'Фіксуємо пункт призначення — 31 грудня…',
+  'Прокладаємо курс назад: грудень, листопад, жовтень…',
+  'Ставимо квартальні маяки…',
+  'Звіряємо маршрут з енергією ваших місяців…',
+  'Позначаємо мілини та шторми — і як їх обійти…',
+  'Готуємо сторінки планера…',
+];
+
+const STEPS_UK = [
+  'Зчитуємо цифри дати народження…',
+  'Обчислюємо число свідомості…',
+  'Розкриваємо число місії…',
+  'Будуємо матрицю долі…',
+  'Дивимося, що готує новий рік…',
+  'Записуємо ваш персональний розбір…',
+];
 
 const PLANNER_STEPS = [
   'Фиксируем пункт назначения — 31 декабря…',
@@ -19,7 +38,8 @@ const STEPS = [
 ];
 
 export default function Decoding({ mode = 'report' }: { mode?: 'report' | 'planner' }) {
-  const steps = mode === 'planner' ? PLANNER_STEPS : STEPS;
+  const lang = useLang();
+  const steps = lang === 'uk' ? (mode === 'planner' ? PLANNER_STEPS_UK : STEPS_UK) : mode === 'planner' ? PLANNER_STEPS : STEPS;
   const [i, setI] = useState(0);
   const [code, setCode] = useState('');
   useEffect(() => {
@@ -37,7 +57,8 @@ export default function Decoding({ mode = 'report' }: { mode?: 'report' | 'plann
       </div>
       <div className="decoding-code" aria-hidden>{code}</div>
       <p className="decoding-text">{steps[i]}</p>
-      <p className="muted small">{mode === 'planner' ? 'Обычно это занимает 1–3 минуты' : 'Обычно это занимает до 1,5 минут'}. Не закрывайте страницу.</p>
+      <p className="muted small">{mode === 'planner' ? tr(lang, 'Обычно это занимает 1–3 минуты', 'Зазвичай це займає 1–3 хвилини') : tr(lang, 'Обычно это занимает до 1,5 минут', 'Зазвичай це займає до 1,5 хвилини')}.{' '}
+        {tr(lang, 'Не закрывайте страницу.', 'Не закривайте сторінку.')}</p>
     </div>
   );
 }

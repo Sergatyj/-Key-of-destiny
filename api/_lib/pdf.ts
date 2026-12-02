@@ -2,7 +2,9 @@
 import { createRequire } from 'node:module';
 import type { Content, TDocumentDefinitions } from 'pdfmake/interfaces';
 import type { Report } from '../../shared/report.js';
-import { CONSCIOUSNESS, MISSION, PERSONAL_YEAR, formatDateRu } from '../../shared/suicai.js';
+import { formatDateRu } from '../../shared/suicai.js';
+import { tables } from '../../shared/tables.js';
+import { pdfLang, setPdfLang, t } from './i18n.js';
 import * as A from './assets.js';
 
 const require = createRequire(import.meta.url);
@@ -43,7 +45,7 @@ function matrix(r: Report): Content {
     return {
       stack: [
         { text: n ? String(d).repeat(n) : '—', font: 'Lora', bold: true, fontSize: n > 3 ? 14 : 18, color: n ? DARK : '#b8a888', alignment: 'center' },
-        { text: `цифра ${d}`, fontSize: 7, color: GOLD, alignment: 'center' },
+        { text: `${t('цифра')} ${d}`, fontSize: 7, color: GOLD, alignment: 'center' },
       ],
       margin: [0, 8, 0, 6],
     };
@@ -67,15 +69,17 @@ function matrix(r: Report): Content {
 }
 
 export function buildDoc(r: Report): TDocumentDefinitions {
+  setPdfLang(r.lang);
+  const { CONSCIOUSNESS, MISSION, PERSONAL_YEAR } = tables(pdfLang());
   const c = CONSCIOUSNESS[r.calc.consciousness];
   const m = MISSION[r.calc.mission];
   const y = PERSONAL_YEAR[r.calc.personalYear];
   const content: Content[] = [
     { image: 'seal', width: 120, alignment: 'center', margin: [0, 0, 0, 10] },
-    { text: 'КОД СУДЬБЫ', font: 'Cormorant', bold: true, fontSize: 13, color: GOLD, alignment: 'center', characterSpacing: 4 },
+    { text: t('КОД СУДЬБЫ'), font: 'Cormorant', bold: true, fontSize: 13, color: GOLD, alignment: 'center', characterSpacing: 4 },
     { text: r.title, font: 'Cormorant', bold: true, fontSize: 26, color: DARK, alignment: 'center', margin: [0, 4, 0, 2] },
     {
-      text: `${r.kind === 'child' ? 'Разбор для ребёнка' : 'Персональный разбор'} по методике Сюцай · дата рождения ${formatDateRu(r.calc.birthDate)}`,
+      text: `${r.kind === 'child' ? t('Разбор для ребёнка') : t('Персональный разбор')} ${t('по методике Сюцай · дата рождения')} ${formatDateRu(r.calc.birthDate)}`,
       fontSize: 9.5,
       color: INK,
       alignment: 'center',
@@ -83,24 +87,24 @@ export function buildDoc(r: Report): TDocumentDefinitions {
     },
     {
       columns: [
-        medallion(r.calc.consciousness, 'Число сознания', c.title),
-        medallion(r.calc.mission, 'Число миссии', m.title),
-        medallion(r.calc.personalYear, `Год ${r.calc.targetYear}`, y.title),
+        medallion(r.calc.consciousness, t('Число сознания'), c.title),
+        medallion(r.calc.mission, t('Число миссии'), m.title),
+        medallion(r.calc.personalYear, `${t('Год')} ${r.calc.targetYear}`, y.title),
       ],
       margin: [0, 0, 0, 14],
     },
     {
       columns: [
-        { width: 'auto', stack: [{ text: 'Матрица даты', font: 'Cormorant', bold: true, fontSize: 14, color: GOLD, margin: [0, 0, 0, 6] }, matrix(r)] },
+        { width: 'auto', stack: [{ text: t('Матрица даты'), font: 'Cormorant', bold: true, fontSize: 14, color: GOLD, margin: [0, 0, 0, 6] }, matrix(r)] },
         {
           width: '*',
           margin: [18, 22, 0, 0],
           stack: [
             { text: r.intro, fontSize: 10.5, lineHeight: 1.35, color: INK, alignment: 'justify' },
-            { text: `Цифры даты: ${r.calc.digits.join(' ')}`, fontSize: 9, color: GOLD, margin: [0, 10, 0, 0] },
+            { text: `${t('Цифры даты')}: ${r.calc.digits.join(' ')}`, fontSize: 9, color: GOLD, margin: [0, 10, 0, 0] },
             r.calc.missing.length
-              ? { text: `Цифры, которые стоит «добрать»: ${r.calc.missing.join(', ')}`, fontSize: 9, color: GOLD, margin: [0, 2, 0, 0] }
-              : { text: 'В матрице есть все цифры от 1 до 9', fontSize: 9, color: GOLD, margin: [0, 2, 0, 0] },
+              ? { text: `${t('Цифры, которые стоит «добрать»')}: ${r.calc.missing.join(', ')}`, fontSize: 9, color: GOLD, margin: [0, 2, 0, 0] }
+              : { text: t('В матрице есть все цифры от 1 до 9'), fontSize: 9, color: GOLD, margin: [0, 2, 0, 0] },
           ],
         },
       ],
@@ -128,7 +132,7 @@ export function buildDoc(r: Report): TDocumentDefinitions {
       unbreakable: true,
       stack: [
         { text: `«${r.affirmation}»`, font: 'Cormorant', bold: true, fontSize: 18, italics: true, color: GOLD, alignment: 'center', margin: [20, 0, 20, 8] },
-        { text: 'Разбор носит информационно-развлекательный характер и не заменяет консультацию специалиста.', fontSize: 7.5, color: '#8c7b62', alignment: 'center', margin: [0, 10, 0, 0] },
+        { text: t('Разбор носит информационно-развлекательный характер и не заменяет консультацию специалиста.'), fontSize: 7.5, color: '#8c7b62', alignment: 'center', margin: [0, 10, 0, 0] },
       ],
     },
   );
@@ -136,7 +140,7 @@ export function buildDoc(r: Report): TDocumentDefinitions {
   return {
     pageSize: 'A4',
     pageMargins: [50, 56, 50, 56],
-    info: { title: r.title, author: 'Код судьбы', subject: 'Разбор по методике Сюцай' },
+    info: { title: r.title, author: t('Код судьбы'), subject: t('Разбор по методике Сюцай') },
     defaultStyle: { font: 'Lora', fontSize: 10.5 },
     images: { seal: `data:image/png;base64,${A.Seal}` },
     background: (_page: number, size: any) => ({
@@ -147,7 +151,7 @@ export function buildDoc(r: Report): TDocumentDefinitions {
       ],
     }),
     footer: (page: number, pages: number) => ({
-      text: `Код судьбы · Prediction & Destiny · ${page} / ${pages}`,
+      text: `${t('Код судьбы')} · Prediction & Destiny · ${page} / ${pages}`,
       fontSize: 7.5,
       color: GOLD,
       alignment: 'center',
