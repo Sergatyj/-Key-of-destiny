@@ -125,7 +125,7 @@ function sanitize(r: z.infer<typeof zPlanner>): PlannerBody {
     affirmation: clip(r.affirmation, 200),
     example: {
       month: 'Январь',
-      weekTasks: r.example.weekTasks.slice(0, 4).map((t) => clip(t, 200)),
+      weekTasks: r.example.weekTasks.slice(0, 4).map((t) => clip(t.replace(/^\s*неделя\s*\d+\s*[:.—–-]\s*/i, ''), 200)),
       habits: r.example.habits.slice(0, 3).map((t) => clip(t, 40)),
       review: {
         done: clip(r.example.review.done, 300),
