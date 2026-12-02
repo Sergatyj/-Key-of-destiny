@@ -1,34 +1,45 @@
-import { PLANNER_PRICE } from '../api';
-import { OFFER_LINK, OFFER_PRICE, fmtTimer, useOffer } from '../offer';
+import { PLANNER_PRICE, paymentUrl } from '../api';
+import { defaultTargetYear } from '../../shared/suicai';
 
-/** Предложение после оплаты разборов: планер со скидкой на 30 минут. */
-export default function OfferBanner({ compact = false }: { compact?: boolean }) {
-  const left = useOffer();
-  if (!left || !OFFER_LINK) return null;
+/** Предложение планера сразу после оплаты разборов. */
+export default function OfferBanner() {
+  const url = paymentUrl('planner');
+  if (!url) return null;
   return (
-    <section className={`card offer no-print ${compact ? 'offer-compact' : ''}`} data-reveal>
-      <div className="offer-timer" aria-live="off">
-        <span>Предложение сгорит через</span>
-        <b>{fmtTimer(left)}</b>
-      </div>
-      <p className="eyebrow">Только для вас — потому что вы уже с нами</p>
-      <h2>Маршрут к цели {new Date().getMonth() >= 9 ? new Date().getFullYear() + 1 : new Date().getFullYear()} со скидкой</h2>
+    <section className="card offer no-print" data-reveal>
+      <p className="eyebrow">Следующий шаг — для вас</p>
+      <h2>Маршрут к цели {defaultTargetYear()}</h2>
       <p>
         Разбор показал, <b>куда</b> вам идти. Планер покажет <b>как</b>: цель, 12 месяцев шагов и план на каждый шторм — с учётом вашего кода. Красивый PDF для печати на 17
         страниц.
       </p>
-      <div className="offer-price">
-        <s>{PLANNER_PRICE}</s> <b>{OFFER_PRICE}</b>
-      </div>
-      <a className="btn btn-gold btn-lg btn-block" href={OFFER_LINK}>
-        Забрать планер за {OFFER_PRICE}
+      <ValueCompare />
+      <a className="btn btn-gold btn-lg btn-block" href={url}>
+        Забрать планер за {PLANNER_PRICE}
       </a>
-      {!compact && (
-        <a className="offer-more" href="/plan">
-          Зачем нужен планер и как он работает →
-        </a>
-      )}
-      <p className="small muted">Цена действует 30 минут после оплаты разбора. Потом — {PLANNER_PRICE}.</p>
+      <a className="offer-more" href="/plan">
+        Зачем нужен планер и как он работает →
+      </a>
     </section>
+  );
+}
+
+/** Честное сравнение с ценой работы коуча (не «старая цена», а альтернатива). */
+export function ValueCompare() {
+  return (
+    <div className="compare">
+      <div className="compare-row">
+        <span>Стратегическая сессия с коучем: план на год</span>
+        <b>100–300 €</b>
+      </div>
+      <div className="compare-row">
+        <span>Пакет коучинга на несколько месяцев</span>
+        <b>от 500 €</b>
+      </div>
+      <div className="compare-row you">
+        <span>Ваш персональный планер «Маршрут к цели»</span>
+        <b>{PLANNER_PRICE}</b>
+      </div>
+    </div>
   );
 }

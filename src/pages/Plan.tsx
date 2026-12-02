@@ -3,15 +3,14 @@ import { defaultTargetYear } from '../../shared/suicai';
 import { PLANNER_PRICE, paymentUrl } from '../api';
 import PlannerShowcase from '../components/PlannerShowcase';
 import Seal from '../components/Seal';
-import { OFFER_LINK, OFFER_PRICE, fmtTimer, useOffer } from '../offer';
+import { ValueCompare } from '../components/OfferBanner';
 import { useReveal } from '../components/useReveal';
 
 const YEAR = defaultTargetYear();
 
 function BuyPlanner({ children, className = '' }: { children?: React.ReactNode; className?: string }) {
-  const offer = useOffer() > 0;
-  const url = offer ? OFFER_LINK : paymentUrl('planner');
-  const price = offer ? OFFER_PRICE : PLANNER_PRICE;
+  const url = paymentUrl('planner');
+  const price = PLANNER_PRICE;
   return (
     <a
       className={`btn btn-gold btn-lg ${className}`}
@@ -29,32 +28,6 @@ function BuyPlanner({ children, className = '' }: { children?: React.ReactNode; 
 }
 
 /** Лонгрид-продажник «Маршрут к цели». */
-function OfferStrip() {
-  const left = useOffer();
-  if (!left) return null;
-  return (
-    <div className="offer-strip no-print">
-      Ваша цена <b>{OFFER_PRICE}</b> вместо <s>{PLANNER_PRICE}</s> — ещё <b>{fmtTimer(left)}</b>
-    </div>
-  );
-}
-
-function OfferPrice() {
-  const left = useOffer();
-  if (!left) return <div className="price-value">{PLANNER_PRICE}</div>;
-  return (
-    <>
-      <div className="offer-timer center-timer">
-        <span>Ваша специальная цена сгорит через</span>
-        <b>{fmtTimer(left)}</b>
-      </div>
-      <div className="price-value">
-        <s className="old-price">{PLANNER_PRICE}</s> {OFFER_PRICE}
-      </div>
-    </>
-  );
-}
-
 export default function Plan() {
   useReveal();
   const [sticky, setSticky] = useState(false);
@@ -70,7 +43,6 @@ export default function Plan() {
 
   return (
     <main className="longread">
-      <OfferStrip />
       <nav className="topbar lr-top no-print">
         <a href="/" className="brand">
           <img src="/seal-256.png" alt="" width={36} height={36} />
@@ -232,8 +204,8 @@ export default function Plan() {
 
         <section id="offer" className="card price lr-offer" data-reveal>
           <p className="eyebrow">Новогодняя цена</p>
-          <p className="lr-compare">Час работы коуча по постановке целей часто стоит от 50 € — и план вы всё равно пишете сами.</p>
-          <OfferPrice />
+          <ValueCompare />
+          <div className="price-value">{PLANNER_PRICE}</div>
           <p className="price-per">персональный планер на {YEAR} год</p>
           <BuyPlanner />
           <p className="small muted">Безопасная оплата через Stripe · карта, Apple Pay, Google Pay</p>

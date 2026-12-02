@@ -454,3 +454,11 @@ select:focus, textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 4px 
 }
 .price-value { white-space: nowrap; }
 .price-value:has(.old-price) { font-size: clamp(2.6rem, 13vw, 4rem); }
+
+/* ── Сравнение с ценой коуча ── */
+.compare { text-align: left; margin: 14px 0 16px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.compare-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 11px 14px; border-bottom: 1px solid var(--line); font-size: 0.92rem; color: var(--muted); }
+.compare-row:last-child { border-bottom: 0; }
+.compare-row b { white-space: nowrap; color: var(--ink); font-family: var(--num); }
+.compare-row.you { background: rgba(217, 179, 91, 0.12); color: var(--ink); }
+.compare-row.you b { color: var(--gold-2); font-size: 1.2rem; }

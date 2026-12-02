@@ -28,7 +28,6 @@ import ReportView from '../components/ReportView';
 import Seal from '../components/Seal';
 import Decoding from '../components/Spinner';
 import OfferBanner from '../components/OfferBanner';
-import { offerSecondsLeft, startOffer } from '../offer';
 import { useReveal } from '../components/useReveal';
 
 type State = 'checking' | 'nosession' | 'error' | 'ready' | 'generating' | 'report' | 'planner';
@@ -93,7 +92,6 @@ export default function Success() {
       .then((s) => {
         setInfo(s);
         saveSessionId(sessionId, s.product);
-        if (s.product === 'reports') startOffer(sessionId);
         setState('ready');
       })
       .catch((e) => {
@@ -252,7 +250,7 @@ export default function Success() {
               <SavedList />
             )}
           </div>
-          {offerSecondsLeft() > 0 ? <OfferBanner /> : <Upsell product="planner" />}
+          <OfferBanner />
         </>
       )}
 
