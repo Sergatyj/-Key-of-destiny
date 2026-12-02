@@ -7,8 +7,8 @@ export default function OfferBanner() {
   if (!url) return null;
   return (
     <section className="card offer no-print" data-reveal>
-      <p className="eyebrow">Следующий шаг — для вас</p>
-      <h2>Маршрут к цели {defaultTargetYear()}</h2>
+      <p className="eyebrow">Специальное предложение для вас</p>
+      <h2>Ваш планер на {defaultTargetYear()} год — за {PLANNER_PRICE}</h2>
       <p>
         Разбор показал, <b>куда</b> вам идти. Планер покажет <b>как</b>: цель, 12 месяцев шагов и план на каждый шторм — с учётом вашего кода. Красивый PDF для печати на 17
         страниц.

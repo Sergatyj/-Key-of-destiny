@@ -241,6 +241,7 @@ export default function Success() {
       {state === 'report' && current && (
         <>
           <ReportView saved={current} />
+          <OfferBanner />
           <div className="after-report no-print">
             {info?.product === 'reports' && info.remaining > 0 ? (
               <button className="btn btn-gold btn-lg" onClick={() => setState('ready')}>
@@ -250,7 +251,6 @@ export default function Success() {
               <SavedList />
             )}
           </div>
-          <OfferBanner />
         </>
       )}
 
