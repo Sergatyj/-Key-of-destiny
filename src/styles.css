@@ -35,12 +35,13 @@ h3 { font-size: 1.45rem; }
 p { margin: 0 0 0.9em; }
 
 /* ── Фон: «матрица» и виньетка ── */
-.rain { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.55; }
+.rain { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.8; }
+@media (max-width: 719px) { .rain { opacity: 0.95; } }
 .vignette {
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background:
-    radial-gradient(ellipse 70% 55% at 50% 30%, transparent 0%, rgba(11, 8, 6, 0.55) 60%, rgba(11, 8, 6, 0.92) 100%),
-    linear-gradient(180deg, rgba(11, 8, 6, 0.2), rgba(11, 8, 6, 0.6));
+    radial-gradient(ellipse 80% 65% at 50% 30%, transparent 0%, rgba(11, 8, 6, 0.3) 65%, rgba(11, 8, 6, 0.75) 100%),
+    linear-gradient(180deg, rgba(11, 8, 6, 0.05), rgba(11, 8, 6, 0.35));
 }
 main, .page { position: relative; z-index: 1; }
 .progress {

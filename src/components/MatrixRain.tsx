@@ -23,7 +23,7 @@ export default function MatrixRain() {
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      size = w < 600 ? 14 : 17;
+      size = w < 600 ? 17 : 19;
       cols = Math.ceil(w / size);
       drops = Array.from({ length: cols }, () => Math.random() * -h / size);
       speed = Array.from({ length: cols }, () => 0.35 + Math.random() * 0.75);
@@ -41,15 +41,15 @@ export default function MatrixRain() {
       raf = requestAnimationFrame(frame);
       if (t - last < 45) return; // ~22 кадра/с — плавно и экономно для телефона
       last = t;
-      ctx.fillStyle = 'rgba(11, 8, 6, 0.12)';
+      ctx.fillStyle = 'rgba(11, 8, 6, 0.085)'; // меньше — длиннее и заметнее «хвосты»
       ctx.fillRect(0, 0, w, h);
-      ctx.font = `${size}px "Cormorant Garamond", serif`;
+      ctx.font = `700 ${size}px "Cormorant Garamond", serif`;
       ctx.textAlign = 'center';
       for (let i = 0; i < cols; i++) {
         const y = drops[i] * size;
         const g = GLYPHS[(Math.random() * GLYPHS.length) | 0];
         // яркая «голова» и тусклый хвост
-        ctx.fillStyle = Math.random() > 0.94 ? 'rgba(255, 240, 200, 0.95)' : 'rgba(217, 179, 91, 0.55)';
+        ctx.fillStyle = Math.random() > 0.9 ? 'rgba(255, 246, 215, 1)' : 'rgba(236, 198, 110, 0.9)';
         ctx.fillText(g, i * size + size / 2, y);
         drops[i] += speed[i] * (1 + scrollBoost);
         if (y > h && Math.random() > 0.975) drops[i] = Math.random() * -20;
