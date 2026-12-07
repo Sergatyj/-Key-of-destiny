@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@500;600&family=Playfair+Display:wght@700&display=block" rel="stylesheet" />
+<style>
+  html, body { margin: 0; background: #0b0806; }
+  canvas { display: block; position: absolute; left: 0; top: 0; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  .scene { position: absolute; left: 60px; right: 60px; top: 46%; transform-origin: 50% 0; text-align: center;
+           font-variant-numeric: lining-nums; }
+  .plate { background: rgba(23,17,11,0.86); border: 3px solid rgba(217,179,91,0.32); border-radius: 36px;
+           padding: 52px 56px; box-shadow: inset 0 0 0 12px rgba(23,17,11,0.86), inset 0 0 0 14px rgba(217,179,91,0.16); }
+  .head { font: 700 84px/1.12 'Cormorant Garamond', serif; color: #f3e7c9; }
+  .big { font: 700 150px/1.12 'Playfair Display', serif; color: #d9b35b; margin-top: 26px;
+         text-shadow: 0 0 28px rgba(241,213,138,0.5); }
+  .sub { font: 500 44px/1.35 'Manrope', sans-serif; color: #b5a27e; margin-top: 26px; }
+  .acc { color: #f1d58a; }
+  .num { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 0.86em; }
+  .big { white-space: nowrap; }
+  .seal { display: block; margin: 0 auto 40px; width: 220px; height: 220px; }
+  .outro .seal { width: 420px; height: 420px; filter: drop-shadow(0 0 40px rgba(241,213,138,0.45)); }
+  .outro .title { font: 700 120px/1.1 'Cormorant Garamond', serif; color: #d9b35b; text-shadow: 0 0 30px rgba(217,179,91,0.5); margin-top: 20px; }
+  .outro .cta { font: 600 58px/1.38 'Manrope', sans-serif; color: #f3e7c9; margin-top: 30px; }
+  /* прогреваем шрифты, чтобы canvas их видел */
+  .warm span { position: absolute; left: -9999px; }
+</style>
+</head>
+<body>
+<div class="warm">
+  <span style="font-family:'Cormorant Garamond';font-weight:700">Код судьбы ᚠ</span>
+  <span style="font-family:'Cormorant Garamond';font-weight:600">Код судьбы</span>
+  <span style="font-family:'Playfair Display';font-weight:700">0123456789</span>
+  <span style="font-family:'Manrope';font-weight:500">Код судьбы</span>
+  <span style="font-family:'Manrope';font-weight:600">Код судьбы</span>
+</div>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="stage"></div>
+<script>
+// Фирменный стиль «Код судьбы» — те же цвета, шрифты и «бегущий код», что на сайте.
+const C = {
+  bg: '#0b0806', panel: 'rgba(23,17,11,0.86)', line: 'rgba(217,179,91,0.32)',
+  gold: '#d9b35b', gold2: '#f1d58a', ink: '#f3e7c9', muted: '#b5a27e',
+};
+const W = 1080, H = 1920;
+const GLYPHS = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ0123456789一二三四五六七八九☉☽✦'.split('');
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const seal = new Image();
+let S = null; // сценарий с таймингами
+
+// детерминированный генератор, чтобы рендер был повторяемым
+let seed = 12345;
+const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+
+const RAIN = 30;
+const cols = Math.ceil(W / RAIN);
+const drops = Array.from({ length: cols }, () => rnd() * -H / RAIN);
+
+function rain() {
+  ctx.fillStyle = 'rgba(11, 8, 6, 0.11)';
+  ctx.fillRect(0, 0, W, H);
+  ctx.font = `700 ${RAIN}px "Cormorant Garamond", serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  for (let i = 0; i < cols; i++) {
+    const y = drops[i] * RAIN;
+    if (y > 0) {
+      ctx.fillStyle = rnd() > 0.9 ? 'rgba(255, 246, 215, 0.85)' : 'rgba(236, 198, 110, 0.55)';
+      ctx.fillText(GLYPHS[(rnd() * GLYPHS.length) | 0], i * RAIN + RAIN / 2, y);
+    }
+    drops[i] += 0.5 + (i % 3) * 0.12;
+    if (y > H && rnd() > 0.975) drops[i] = rnd() * -20;
+  }
+}
+
+
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// подсветка акцентной фразы светлым золотом
+const mark = (text, accent, nums) => {
+  let t = esc(text || '');
+  if (accent && text.includes(accent)) {
+    const a = esc(accent);
+    t = t.replace(a, `<span class="acc">${a}</span>`);
+  }
+  // цифры в заголовках — шрифтом Playfair (у Cormorant старинные цифры)
+  if (nums) t = t.replace(/(<[^>]*>)|(\d+)/g, (m, tag, d) => (tag ? tag : `<span class="num">${d}</span>`));
+  return t;
+};
+const ease = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+const stage = document.getElementById('stage');
+const nodes = [];
+
+function build() {
+  stage.innerHTML = '';
+  for (const sc of S.scenes) {
+    const el = document.createElement('div');
+    el.className = 'scene' + (sc.outro ? ' outro' : '');
+    el.style.opacity = 0;
+    if (sc.outro) {
+      el.innerHTML = `<img class="seal" src="${seal.src}"><div class="title">${esc(sc.title || 'Код судьбы')}</div>` +
+        `<div class="cta">${mark(sc.text, sc.accent)}</div>`;
+    } else {
+      const bigLen = (sc.big || '').length;
+      const bigSize = sc.bigSize || (bigLen > 16 ? 92 : bigLen > 11 ? 112 : bigLen > 7 ? 140 : 190);
+      el.innerHTML = (sc.seal ? `<img class="seal" src="${seal.src}">` : '') +
+        '<div class="plate">' +
+        (sc.text ? `<div class="head" style="${sc.headSize ? `font-size:${sc.headSize}px` : ''}">${mark(sc.text, sc.accent, true)}</div>` : '') +
+        (sc.big ? `<div class="big" style="font-size:${bigSize}px">${mark(sc.big, sc.bigAccent)}</div>` : '') +
+        (sc.sub ? `<div class="sub">${esc(sc.sub)}</div>` : '') +
+        '</div>';
+    }
+    stage.appendChild(el);
+    // формула всегда в одну строку: уменьшаем шрифт, пока не влезет
+    const big = el.querySelector('.big');
+    if (big) {
+      let fs = parseFloat(big.style.fontSize);
+      const maxW = big.parentElement.clientWidth - 112;
+      while (big.scrollWidth > maxW && fs > 60) { fs -= 4; big.style.fontSize = fs + 'px'; }
+    }
+    nodes.push(el);
+  }
+}
+
+function showScene(i, tau) {
+  const sc = S.scenes[i];
+  const fin = Math.min(1, tau / 0.45);
+  const fout = sc.last ? 1 : Math.min(1, (sc.dur - tau) / 0.3);
+  const a = ease(Math.min(fin, fout));
+  const z = 1 + 0.035 * (tau / sc.dur);
+  nodes.forEach((n, k) => { if (k !== i) n.style.opacity = 0; });
+  const el = nodes[i];
+  el.style.opacity = a;
+  el.style.transform = `translateY(-50%) scale(${z})`;
+  const big = el.querySelector('.big');
+  if (big) {
+    const ba = ease((tau - 0.35) / 0.5);
+    big.style.opacity = ba;
+    big.style.transform = `translateY(${(1 - ba) * 30}px)`;
+  }
+}
+
+// t — время в секундах от начала ролика
+window.renderFrame = (t) => {
+  rain();
+  let acc = 0;
+  for (let i = 0; i < S.scenes.length; i++) {
+    const sc = S.scenes[i];
+    if (t < acc + sc.dur || sc.last) { showScene(i, t - acc); break; }
+    acc += sc.dur;
+  }
+  // тонкая золотая линия-прогресс внизу
+  const total = S.scenes.reduce((x, s) => x + s.dur, 0);
+  ctx.fillStyle = 'rgba(217,179,91,0.55)';
+  ctx.fillRect(0, H - 6, W * Math.min(1, t / total), 6);
+};
+
+window.setup = async (scenario, sealUrl) => {
+  S = scenario;
+  S.scenes[S.scenes.length - 1].last = true;
+  seal.src = sealUrl;
+  await new Promise((r) => { seal.onload = r; seal.onerror = r; });
+  for (const f of ['700 40px "Cormorant Garamond"', '700 40px "Playfair Display"', '500 40px "Manrope"', '600 40px "Manrope"']) await document.fonts.load(f, 'Код 2027');
+  await document.fonts.ready;
+  build();
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 160; i++) rain(); // фон заполнен с первого кадра
+  return document.fonts.check('700 40px "Cormorant Garamond"') && document.fonts.check('700 40px "Playfair Display"');
+};
+</script>
+</body>
+</html>
