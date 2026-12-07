@@ -33,7 +33,7 @@ fs.mkdirSync(outDir, { recursive: true });
 const work = fs.mkdtempSync(path.join(require('os').tmpdir(), 'kod-video-'));
 const S = JSON.parse(fs.readFileSync(scenarioPath, 'utf8'));
 const EDGE_TTS = process.env.EDGE_TTS || 'edge-tts';
-const voice = S.voice || 'ru-RU-SvetlanaNeural';
+const voice = S.voice || 'ru-RU-DmitryNeural';
 const rate = S.rate || '+8%';
 
 const probe = (f) => parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString());
