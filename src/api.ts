@@ -3,6 +3,7 @@ import type { ReportKind } from '../shared/suicai';
 import type { Lang } from '../shared/lang';
 
 import type { Planner, PlannerInput } from '../shared/planner';
+import { withAttribution } from './attribution';
 
 export type Product = 'reports' | 'planner';
 export const PAYMENT_LINK: string = import.meta.env.VITE_STRIPE_PAYMENT_LINK || 'https://buy.stripe.com/bJe7sE7nHadPaG84E81B602';
@@ -139,7 +140,7 @@ export function saveReport(r: SavedReport) {
 }
 
 export function paymentUrl(product: Product = 'reports'): string {
-  return product === 'planner' ? PLANNER_LINK : PAYMENT_LINK;
+  return withAttribution(product === 'planner' ? PLANNER_LINK : PAYMENT_LINK);
 }
 
 export { pdfFileName as pdfName } from '../shared/report';
