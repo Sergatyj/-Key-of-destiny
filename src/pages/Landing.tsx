@@ -322,6 +322,11 @@ export default function Landing() {
       <footer className="footer">
         <img src="/seal-256.png" alt="" width={56} height={56} />
         <p>{tr(lang, 'Код судьбы', 'Код долі')} · Prediction &amp; Destiny</p>
+        {lang === 'ru' ? (
+          <p className="small">
+            <a href="/otvety">Ответы на частые вопросы: 2027 год, план на год, предназначение, таланты ребёнка</a>
+          </p>
+        ) : null}
         <p className="small muted">
           {tr(lang, 'Сервис носит информационно-развлекательный характер и не заменяет консультацию специалиста.', 'Сервіс має інформаційно-розважальний характер і не замінює консультацію фахівця.')}
         </p>

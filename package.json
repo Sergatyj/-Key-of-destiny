@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently -k -n api,web \"tsx watch scripts/dev-api.ts\" \"vite\"",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsx scripts/build-otvety.ts && tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "fonts": "node scripts/embed-assets.mjs",
-    "test": "tsx scripts/test-suicai.ts"
+    "test": "tsx scripts/test-suicai.ts",
+    "otvety": "tsx scripts/build-otvety.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
