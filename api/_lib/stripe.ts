@@ -82,10 +82,11 @@ export function isValidSessionId(id: unknown): id is string {
 
 /** Определяем, за что заплатили: по ID ссылки оплаты, иначе по сумме. */
 function productOf(s: any): Product | null {
+  // ID ссылок оплаты Stripe (не секретные). Переменные окружения в Vercel, если заданы, важнее.
   const links: [string | undefined, Product][] = [
-    [process.env.STRIPE_PAYMENT_LINK_ID, 'reports'],
-    [process.env.STRIPE_PLANNER_LINK_ID, 'planner'],
-    [process.env.STRIPE_COMPAT_LINK_ID, 'compat'],
+    [process.env.STRIPE_PAYMENT_LINK_ID || 'plink_1Ui0V46OB53ufQz6atczSuX6', 'reports'], // 2 разбора — 5 €
+    [process.env.STRIPE_PLANNER_LINK_ID || 'plink_1Ui1bU6OB53ufQz6CAVrJv7F', 'planner'], // планер — 9,90 €
+    [process.env.STRIPE_COMPAT_LINK_ID || 'plink_1UkMSN6OB53ufQz6ezy21AP2', 'compat'], // совместимость — 9,90 €
   ];
   for (const [id, product] of links) if (id && s.payment_link === id) return product;
   // Запасной путь: по названию товара в Stripe и по сумме (планер и совместимость стоят одинаково).
