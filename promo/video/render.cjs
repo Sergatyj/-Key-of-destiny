@@ -7,7 +7,7 @@
 // Сценарий:
 // {
 //   "id": "1208-ig-1",
-//   "voice": "ru-RU-SvetlanaNeural",       // или ru-RU-DmitryNeural, uk-UA-PolinaNeural
+//   "voice": "ru-RU-DmitryNeural",        // edge-tts; при сбое — запасной Piper (TTS_ENGINE=auto|edge|piper)
 //   "rate": "-5%",
 //   "scenes": [
 //     { "text": "Посчитай свою цифру 2027", "accent": "2027", "big": "14.03 → 8", "sub": "подпись",
@@ -51,26 +51,71 @@ if (S.outro !== false) {
 }
 
 // 1) озвучка по сценам
+// Движок: edge-tts (голос Microsoft, по умолчанию) с запасным Piper (работает локально, без интернета).
+// TTS_ENGINE=edge|piper|auto (по умолчанию auto): в auto, если edge-tts не озвучил хотя бы одну сцену,
+// ВСЕ сцены переозвучиваются Piper, чтобы в ролике был один голос.
+const ENGINE = process.env.TTS_ENGINE || S.engine || 'auto';
+const PIPER = process.env.PIPER || '/tmp/kodtts/bin/piper';
+const PIPER_MODEL = process.env.PIPER_MODEL || '/tmp/kodtts/voices/ru_RU-denis-medium.onnx';
+const rateNum = parseFloat(String(rate).replace('%', '')) || 0;
+const piperLength = String(Math.max(0.6, Math.min(1.4, 1 / (1 + rateNum / 100))).toFixed(2));
+const warnings = [];
+const sleep = (s) => execFileSync('sleep', [String(s)]);
+
+function edgeSay(text, f, name, tries) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      execFileSync(EDGE_TTS, ['--voice', name || voice, `--rate=${rate}`, '--text', text, '--write-media', f], { stdio: 'pipe' });
+      if (fs.statSync(f).size > 1000) return true;
+      throw new Error('empty audio');
+    } catch (e) {
+      const last = String(e.stderr || e.message).trim().split('\n').pop();
+      if (attempt >= tries) { console.warn(`edge-tts failed: ${last}`); return false; }
+      console.warn(`TTS retry ${attempt}: ${last}`);
+      sleep(3 * attempt);
+    }
+  }
+}
+function piperSay(text, f) {
+  try {
+    execFileSync(PIPER, ['-m', PIPER_MODEL, '--length-scale', piperLength, '-f', f], { input: text, stdio: ['pipe', 'pipe', 'pipe'] });
+    return fs.statSync(f).size > 1000;
+  } catch (e) {
+    console.warn(`piper failed: ${String(e.stderr || e.message).trim().split('\n').pop()}`);
+    return false;
+  }
+}
+function voiceAll(engine) {
+  const out = [];
+  let ok = true;
+  S.scenes.forEach((sc, i) => {
+    if (!sc.voice) return out.push(null);
+    const f = path.join(work, `v${i}.${engine === 'piper' ? 'wav' : 'mp3'}`);
+    const good = engine === 'piper' ? piperSay(sc.voice, f) : edgeSay(sc.voice, f, sc.voiceName, ENGINE === 'edge' ? 6 : 4);
+    if (!good) ok = false;
+    out.push(good ? f : null);
+  });
+  return { out, ok };
+}
+let res = ENGINE === 'piper' ? voiceAll('piper') : voiceAll('edge');
+let usedEngine = ENGINE === 'piper' ? 'piper' : 'edge';
+if (!res.ok && ENGINE === 'auto' && fs.existsSync(PIPER) && fs.existsSync(PIPER_MODEL)) {
+  console.warn('edge-tts unstable — switching the whole video to Piper voice');
+  res = voiceAll('piper');
+  usedEngine = 'piper';
+}
+if (usedEngine === 'piper') warnings.push('voice: Piper (запасной голос), edge-tts был недоступен');
 let t = 0;
 const voiced = [];
-const warnings = [];
 S.scenes.forEach((sc, i) => {
   let vd = 0;
-  if (sc.voice) {
-    const f = path.join(work, `v${i}.mp3`);
-    for (let attempt = 1; ; attempt++) {
-      try {
-        execFileSync(EDGE_TTS, ['--voice', sc.voiceName || voice, `--rate=${rate}`, '--text', sc.voice, '--write-media', f], { stdio: 'pipe' });
-        vd = probe(f);
-        voiced.push({ f, start: t + 0.25 });
-        break;
-      } catch (e) {
-        const last = String(e.stderr || e.message).trim().split('\n').pop();
-        if (attempt >= 6) { console.warn(`WARNING: scene ${i} left without voice: ${last}`); warnings.push(`scene ${i}: no voice`); break; }
-        console.warn(`TTS retry ${attempt} for scene ${i}: ${last}`);
-        execFileSync('sleep', [String(3 * attempt)]);
-      }
-    }
+  const f = res.out[i];
+  if (sc.voice && f) {
+    vd = probe(f);
+    voiced.push({ f, start: t + 0.25 });
+  } else if (sc.voice) {
+    console.warn(`WARNING: scene ${i} left without voice`);
+    warnings.push(`scene ${i}: no voice`);
   }
   sc.dur = Math.max(sc.min || 2, vd ? vd + 0.45 : 0);
   t += sc.dur;
