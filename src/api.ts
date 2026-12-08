@@ -9,7 +9,7 @@ import type { Compat, CompatInput } from '../shared/compat';
 export type Product = 'reports' | 'planner' | 'compat';
 export const PAYMENT_LINK: string = import.meta.env.VITE_STRIPE_PAYMENT_LINK || 'https://buy.stripe.com/bJe7sE7nHadPaG84E81B602';
 export const PLANNER_LINK: string = import.meta.env.VITE_STRIPE_PLANNER_LINK || 'https://buy.stripe.com/fZu3co4bvgCdcOgdaE1B603';
-export const COMPAT_LINK: string = import.meta.env.VITE_STRIPE_COMPAT_LINK || '';
+export const COMPAT_LINK: string = import.meta.env.VITE_STRIPE_COMPAT_LINK || 'https://buy.stripe.com/6oU6oAazT71D4hK5Ic1B605';
 export const COMPAT_PRICE: string = import.meta.env.VITE_COMPAT_PRICE_LABEL || '9,90 €';
 export const PRICE_LABEL: string = import.meta.env.VITE_PRICE_LABEL || '5 €';
 export const PLANNER_PRICE: string = import.meta.env.VITE_PLANNER_PRICE_LABEL || '9,90 €';
