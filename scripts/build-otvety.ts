@@ -6,20 +6,22 @@
 // Запуск: npx tsx scripts/build-otvety.ts  (также выполняется перед сборкой)
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { TONE_TEXT, pairTone } from '../shared/compat';
 import { CHILD, CONSCIOUSNESS, DIGIT, MISSION, PERSONAL_YEAR, PURPOSE, YEAR_AREAS, reduce, digitSum } from '../shared/suicai';
 
 const SITE = 'https://key-of-destiny.vercel.app';
 const YEAR = 2027;
 const PRICE = '5 €';
 const PLAN_PRICE = '9,90 €';
-const UPDATED = '2026-12-07';
+const UPDATED = '2026-12-08';
 const OUT = join(process.cwd(), 'public');
 const NUMS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-type Group = 'year' | 'plan' | 'mission' | 'child' | 'basics';
+type Group = 'year' | 'plan' | 'compat' | 'mission' | 'child' | 'basics';
 const GROUP_TITLE: Record<Group, string> = {
   year: `Что ждёт в ${YEAR} году`,
   plan: `План на ${YEAR} год`,
+  compat: 'Совместимость пары',
   mission: 'Миссия и предназначение',
   child: 'Ребёнок: таланты, занятия, учёба',
   basics: 'Как это считается',
@@ -33,7 +35,7 @@ interface Page {
   short: string; // короткий ответ (идёт в description и в FAQ-разметку)
   body: string; // HTML
   extra?: { q: string; a: string }[]; // дополнительные вопросы для FAQ-разметки
-  cta: 'free' | 'plan';
+  cta: 'free' | 'plan' | 'compat';
   related: string[];
 }
 
@@ -229,6 +231,45 @@ pages.push({
   related: ['kak-sostavit-plan-na-2027-god', 'pochemu-celi-na-novyj-god-ne-sbyvayutsya'],
 });
 
+
+// ───────────── Совместимость ─────────────
+const TONES = ['harmony', 'mirror', 'good', 'work', 'tension'] as const;
+pages.push({
+  slug: 'sovmestimost-po-date-rozhdeniya',
+  group: 'compat',
+  q: 'Как узнать совместимость пары по дате рождения?',
+  title: 'Совместимость по дате рождения — как посчитать и что значит',
+  short:
+    'По методике Сюцай для каждого из пары считают число сознания (день рождения до одной цифры) и число миссии (все цифры даты до одной цифры), а затем смотрят, как эти числа сочетаются: гармония, зеркало, хороший союз, рабочий союз или зона роста. Ещё учитывают, какие качества один партнёр «добавляет» другому — цифры, которых нет в дате у одного, но есть у другого.',
+  body: `
+<h2>Пять типов пары</h2>
+<table><thead><tr><th>Тип</th><th>Что значит</th></tr></thead><tbody>
+${TONES.map((t) => `<tr><td><b>${TONE_TEXT.ru[t].title}</b></td><td>${TONE_TEXT.ru[t].short}</td></tr>`).join('')}
+</tbody></table>
+<h2>Пример</h2>
+<p>Он родился 7-го, она — 14-го: числа сознания 7 и 1+4 = 5. Пара 7 и 5 по методике — «${TONE_TEXT.ru[pairTone(7, 5)].title}»: ${TONE_TEXT.ru[pairTone(7, 5)].short.charAt(0).toLowerCase() + TONE_TEXT.ru[pairTone(7, 5)].short.slice(1)}</p>
+<p>Даже «зона роста» — не приговор: это подсказка, где паре нужно больше договариваться и понимать различия.</p>`,
+  extra: [{ q: 'Что входит в полный разбор совместимости?', a: 'Характеры, любовь, общение и конфликты, деньги и быт, семья и дети, советы паре и что ждёт пару в каждый из ближайших 9 лет; PDF для скачивания.' }],
+  cta: 'compat',
+  related: ['pochemu-s-odnim-legko-a-s-drugim-ssory', 'chto-zhdet-v-2027-po-date-rozhdeniya', 'kak-poschitat-chislo-soznaniya'],
+});
+
+pages.push({
+  slug: 'pochemu-s-odnim-legko-a-s-drugim-ssory',
+  group: 'compat',
+  q: 'Почему с одним человеком легко, а с другим постоянно ссоры?',
+  title: 'Почему с одним легко, а с другим ссоры — взгляд по дате рождения',
+  short:
+    'Часто дело в разных «энергиях»: один быстрый и решительный, другой осторожный и чувствительный, и каждый ждёт от партнёра своего ритма. В методике Сюцай это видно по сочетанию чисел сознания пары: у одних пар энергии поддерживают друг друга, у других конфликтуют и требуют осознанности. Понимание различий помогает меньше обижаться и больше договариваться.',
+  body: `
+<h2>Что можно сделать</h2>
+${ul(['Узнать числа сознания обоих — у каждого свои сильные стороны и «тени» (например, у 1 — категоричность, у 2 — зависимость от чужого мнения, у 7 — хаос в делах).', 'Договориться о «правилах» там, где ваши ритмы разные: деньги, быт, отдых.', 'Смотреть на совместимость как на подсказку, а не приговор. Серьёзные проблемы в отношениях лучше обсуждать с психологом.'])}
+<h2>Типы пар по методике</h2>
+${ul(TONES.map((t) => `<b>${TONE_TEXT.ru[t].title}</b> — ${TONE_TEXT.ru[t].short}`))}`,
+  cta: 'compat',
+  related: ['sovmestimost-po-date-rozhdeniya', 'kak-poschitat-chislo-soznaniya'],
+});
+
 // ───────────── Миссия и предназначение ─────────────
 pages.push({
   slug: 'kak-uznat-prednaznachenie-po-date-rozhdeniya',
@@ -411,6 +452,8 @@ ${o.main}
 }
 
 function ctaBlock(p: Page) {
+  if (p.cta === 'compat')
+    return `<div class="cta"><b>Проверьте совместимость вашей пары</b><p>Введите обе даты рождения — процент совместимости сразу и бесплатно. Полный разбор пары: характеры, любовь, конфликты, деньги и быт, что ждёт вас в каждый из ближайших 9 лет, PDF — ${PLAN_PRICE}.</p><a class="btn" href="/?${utm(p.slug)}#compat">Проверить нашу совместимость</a></div>`;
   if (p.cta === 'plan')
     return `<div class="cta"><b>Планер «Маршрут к цели» на ${YEAR}</b><p>Ваша цель, разложенная обратным планированием на 4 квартальных маяка и 12 месяцев, с планом «если… то…», еженедельным ритуалом и энергией каждого месяца по вашей дате рождения. 18 страниц PDF — ${PLAN_PRICE}.</p><a class="btn" href="/plan?${utm(p.slug)}">Составить мой план на ${YEAR}</a></div>`;
   return `<div class="cta"><b>Посчитайте свои числа бесплатно</b><p>Введите дату рождения на главной — числа и короткое толкование бесплатно. Полный разбор с прогнозом на ${YEAR} год: 2 разбора за ${PRICE} — например, себе и ребёнку, с PDF.</p><a class="btn" href="/?${utm(p.slug)}#free">Посчитать по моей дате</a></div>`;
@@ -467,7 +510,7 @@ ${ctaBlock(p)}
 const groups = Object.keys(GROUP_TITLE) as Group[];
 const hubMain = `
 <nav class="crumbs"><a href="/">Код судьбы</a> › Ответы</nav>
-<h1>Ответы на частые вопросы: 2027 год, план на год, предназначение, таланты ребёнка</h1>
+<h1>Ответы на частые вопросы: 2027 год, план на год, совместимость, предназначение, таланты ребёнка</h1>
 <div class="short"><b class="lbl">Коротко</b>Короткие ответы по методике Сюцай: что ждёт в ${YEAR} году по дате рождения, как составить план на год, как узнать предназначение и что развивать в ребёнке. Каждый ответ — с примером расчёта.</div>
 ${groups
   .map(
@@ -516,7 +559,7 @@ writeFileSync(
   join(OUT, 'llms.txt'),
   `# Код судьбы
 
-> Разбор по дате рождения по методике Сюцай: характер и суперсила, миссия и предназначение, прогноз на ${YEAR} год, таланты ребёнка и что в нём развивать. 2 разбора — ${PRICE}. Планер «Маршрут к цели» на ${YEAR} год — ${PLAN_PRICE}.
+> Разбор по дате рождения по методике Сюцай: характер и суперсила, миссия и предназначение, прогноз на ${YEAR} год, таланты ребёнка и что в нём развивать. 2 разбора — ${PRICE}. Планер «Маршрут к цели» на ${YEAR} год — ${PLAN_PRICE}. Совместимость пары по дате рождения: процент бесплатно, полный разбор — ${PLAN_PRICE}.
 
 - [Главная: бесплатный расчёт чисел](${SITE}/)
 - [Планер «Маршрут к цели» на ${YEAR}](${SITE}/plan)
