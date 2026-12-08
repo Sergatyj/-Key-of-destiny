@@ -57,6 +57,9 @@ if (S.outro !== false) {
 const ENGINE = process.env.TTS_ENGINE || S.engine || 'auto';
 const PIPER = process.env.PIPER || '/tmp/kodtts/bin/piper';
 const PIPER_MODEL = process.env.PIPER_MODEL || '/tmp/kodtts/voices/ru_RU-denis-medium.onnx';
+// Запасной голос опускаем по высоте до тембра DmitryNeural (~105–110 Гц), форманты сохраняем.
+// PIPER_PITCH=1 — без понижения.
+const PIPER_PITCH = parseFloat(process.env.PIPER_PITCH || S.piperPitch || '0.79') || 1;
 const rateNum = parseFloat(String(rate).replace('%', '')) || 0;
 const piperLength = String(Math.max(0.6, Math.min(1.4, 1 / (1 + rateNum / 100))).toFixed(2));
 const warnings = [];
@@ -78,7 +81,11 @@ function edgeSay(text, f, name, tries) {
 }
 function piperSay(text, f) {
   try {
-    execFileSync(PIPER, ['-m', PIPER_MODEL, '--length-scale', piperLength, '-f', f], { input: text, stdio: ['pipe', 'pipe', 'pipe'] });
+    const raw = PIPER_PITCH === 1 ? f : f.replace(/\.wav$/, '.raw.wav');
+    execFileSync(PIPER, ['-m', PIPER_MODEL, '--length-scale', piperLength, '-f', raw], { input: text, stdio: ['pipe', 'pipe', 'pipe'] });
+    if (raw !== f) {
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-af', `rubberband=pitch=${PIPER_PITCH}:formant=preserved`, f], { stdio: 'pipe' });
+    }
     return fs.statSync(f).size > 1000;
   } catch (e) {
     console.warn(`piper failed: ${String(e.stderr || e.message).trim().split('\n').pop()}`);
