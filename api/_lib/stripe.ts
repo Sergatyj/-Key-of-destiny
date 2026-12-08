@@ -5,11 +5,12 @@ import { timingSafeEqual } from 'node:crypto';
 
 const API = 'https://api.stripe.com/v1';
 
-export type Product = 'reports' | 'planner';
+export type Product = 'reports' | 'planner' | 'compat';
 
 export const LIMITS: Record<Product, number> = {
   reports: Number(process.env.REPORTS_PER_PAYMENT || 2),
   planner: Number(process.env.PLANNERS_PER_PAYMENT || 1),
+  compat: Number(process.env.COMPAT_PER_PAYMENT || 1),
 };
 
 export interface PaidSession {
@@ -65,7 +66,7 @@ async function stripe(path: string, init?: { method?: string; form?: Record<stri
  */
 function isTestAccess(id: string): boolean {
   const code = process.env.TEST_ACCESS_CODE || '';
-  const m = /^test(?:planner)?_([A-Za-z0-9]{32,128})$/.exec(id);
+  const m = /^test(?:planner|compat)?_([A-Za-z0-9]{32,128})$/.exec(id);
   if (!m || code.length < 32 || !/^[A-Za-z0-9]+$/.test(code)) return false;
   const a = Buffer.from(m[1]);
   const b = Buffer.from(code);
@@ -74,20 +75,24 @@ function isTestAccess(id: string): boolean {
 
 export function isValidSessionId(id: unknown): id is string {
   if (typeof id !== 'string') return false;
-  if (demoEnabled() && /^demo(-planner)?$/.test(id)) return true;
+  if (demoEnabled() && /^demo(-planner|-compat)?$/.test(id)) return true;
   if (isTestAccess(id)) return true;
   return /^cs_(test|live)_[A-Za-z0-9]{10,250}$/.test(id);
 }
 
 /** Определяем, за что заплатили: по ID ссылки оплаты, иначе по сумме. */
 function productOf(s: any): Product | null {
-  const reportLink = process.env.STRIPE_PAYMENT_LINK_ID;
-  const plannerLink = process.env.STRIPE_PLANNER_LINK_ID;
-  if (reportLink || plannerLink) {
-    if (reportLink && s.payment_link === reportLink) return 'reports';
-    if (plannerLink && s.payment_link === plannerLink) return 'planner';
-    return null;
-  }
+  const links: [string | undefined, Product][] = [
+    [process.env.STRIPE_PAYMENT_LINK_ID, 'reports'],
+    [process.env.STRIPE_PLANNER_LINK_ID, 'planner'],
+    [process.env.STRIPE_COMPAT_LINK_ID, 'compat'],
+  ];
+  for (const [id, product] of links) if (id && s.payment_link === id) return product;
+  // Запасной путь: по названию товара в Stripe и по сумме (планер и совместимость стоят одинаково).
+  const names = (s.line_items?.data || []).map((li: any) => String(li.description || '')).join(' ');
+  if (/совмест|сумісн|compat/i.test(names)) return 'compat';
+  if (/планер|planner|маршрут/i.test(names)) return 'planner';
+  if (links.some(([id]) => id)) return null;
   const amount = Number(s.amount_total);
   if (amount === Number(process.env.REPORTS_PRICE_CENTS || 500)) return 'reports';
   if (amount === Number(process.env.PLANNER_PRICE_CENTS || 990)) return 'planner';
@@ -97,11 +102,11 @@ function productOf(s: any): Product | null {
 export async function getPaidSession(sessionId: unknown): Promise<PaidSession> {
   if (!isValidSessionId(sessionId)) throw new HttpError(400, 'Неверный идентификатор оплаты');
   if (sessionId.startsWith('demo') || sessionId.startsWith('test')) {
-    const product: Product = sessionId === 'demo-planner' || sessionId.startsWith('testplanner_') ? 'planner' : 'reports';
+    const product: Product = sessionId === 'demo-planner' || sessionId.startsWith('testplanner_') ? 'planner' : sessionId === 'demo-compat' || sessionId.startsWith('testcompat_') ? 'compat' : 'reports';
     const st = (demoState[sessionId] ??= { used: 0, emails: 0 });
     return { sessionId, product, paymentIntentId: null, used: st.used, emails: st.emails, limit: LIMITS[product], customerEmail: null, demo: true };
   }
-  const s = await stripe(`/checkout/sessions/${encodeURIComponent(sessionId)}?expand[]=payment_intent`);
+  const s = await stripe(`/checkout/sessions/${encodeURIComponent(sessionId)}?expand[]=payment_intent&expand[]=line_items`);
   if (s.status !== 'complete' || s.payment_status !== 'paid') throw new HttpError(402, 'Оплата ещё не подтверждена');
   const product = productOf(s);
   if (!product) throw new HttpError(403, 'Этот платёж не относится к сервису «Код судьбы»');

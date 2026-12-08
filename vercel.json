@@ -9,6 +9,9 @@
     },
     "api/pdf.ts": {
       "maxDuration": 60
+    },
+    "api/compat.ts": {
+      "maxDuration": 300
     }
   },
   "rewrites": [

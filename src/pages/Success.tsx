@@ -4,7 +4,12 @@ import { formatDateRu, parseDate, type ReportKind } from '../../shared/suicai';
 import {
   PLANNER_PRICE,
   PRICE_LABEL,
+  createCompat,
   createPlanner,
+  loadCompats,
+  loadPendingCompat,
+  saveCompat,
+  type SavedCompat,
   createReport,
   getSession,
   loadLastSession,
@@ -24,6 +29,9 @@ import {
 } from '../api';
 import PlannerForm from '../components/PlannerForm';
 import PlannerView from '../components/PlannerView';
+import CompatView from '../components/CompatView';
+import CompatFields from '../components/CompatFields';
+import type { CompatInput } from '../../shared/compat';
 import ReportView from '../components/ReportView';
 import Seal from '../components/Seal';
 import Decoding from '../components/Spinner';
@@ -31,7 +39,7 @@ import OfferBanner from '../components/OfferBanner';
 import { useReveal } from '../components/useReveal';
 import { tr, useLang } from '../lang';
 
-type State = 'checking' | 'nosession' | 'error' | 'ready' | 'generating' | 'report' | 'planner';
+type State = 'checking' | 'nosession' | 'error' | 'ready' | 'generating' | 'report' | 'planner' | 'compat';
 
 function initialSession(): string | null {
   const fromUrl = new URLSearchParams(window.location.search).get('session_id');
@@ -91,6 +99,9 @@ export default function Success() {
   const [planners, setPlanners] = useState<SavedPlanner[]>(loadPlanners);
   const [current, setCurrent] = useState<SavedReport | null>(null);
   const [currentPlanner, setCurrentPlanner] = useState<SavedPlanner | null>(null);
+  const [compats, setCompats] = useState<SavedCompat[]>(loadCompats);
+  const [currentCompat, setCurrentCompat] = useState<SavedCompat | null>(null);
+  const [pair, setPair] = useState<Partial<CompatInput>>(loadPendingCompat);
 
   const [name, setName] = useState('');
   const [date, setDate] = useState(loadPendingDate);
@@ -156,8 +167,33 @@ export default function Success() {
     }
   };
 
-  const open = (s: SavedReport | SavedPlanner) => {
-    if ('report' in s) {
+  const submitCompat = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!sessionId) return;
+    if (!(pair.nameA || '').trim() || !(pair.nameB || '').trim()) return setError(tr(lang, 'Укажите оба имени', 'Вкажіть обидва імені'));
+    if (!parseDate(pair.dateA || '') || !parseDate(pair.dateB || '')) return setError(tr(lang, 'Укажите обе даты рождения', 'Вкажіть обидві дати народження'));
+    setError('');
+    setState('generating');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    try {
+      const res = await createCompat(sessionId, pair as CompatInput, lang);
+      const saved = { compat: res.compat, token: res.token };
+      saveCompat(saved);
+      setCompats(loadCompats());
+      setCurrentCompat(saved);
+      setInfo((i) => (i ? { ...i, remaining: res.remaining, used: i.limit - res.remaining } : i));
+      setState('compat');
+    } catch (err: any) {
+      setError(err.message);
+      setState('ready');
+    }
+  };
+
+  const open = (s: SavedReport | SavedPlanner | SavedCompat) => {
+    if ('compat' in s) {
+      setCurrentCompat(s);
+      setState('compat');
+    } else if ('report' in s) {
       setCurrent(s);
       setState('report');
     } else {
@@ -168,10 +204,22 @@ export default function Success() {
   };
 
   const SavedList = () =>
-    reports.length + planners.length > 0 ? (
+    reports.length + planners.length + compats.length > 0 ? (
       <section className="card" data-reveal>
         <h3 className="card-title">{tr(lang, 'Ваши документы', 'Ваші документи')}</h3>
         <div className="saved">
+          {compats.map((s) => (
+            <button key={s.compat.id} className="saved-item" onClick={() => open(s)}>
+              <span className="saved-kind">♡</span>
+              <span>
+                <b>
+                  {s.compat.input.nameA} + {s.compat.input.nameB}
+                </b>
+                <small>{tr(lang, 'Совместимость', 'Сумісність')} · {s.compat.calc.score}%</small>
+              </span>
+              <span className="saved-open">{tr(lang, 'Открыть →', 'Відкрити →')}</span>
+            </button>
+          ))}
           {planners.map((s) => (
             <button key={s.planner.id} className="saved-item" onClick={() => open(s)}>
               <span className="saved-kind">⚓︎</span>
@@ -214,7 +262,7 @@ export default function Success() {
         {info && state !== 'checking' && (
           <span className="credits" title={tr(lang, 'Осталось по этой оплате', 'Залишилося за цією оплатою')}>
             {info.demo ? tr(lang, 'ДЕМО · ', 'ДЕМО · ') : ''}
-            {info.product === 'planner' ? tr(lang, 'планеров', 'планерів') : tr(lang, 'разборов', 'розборів')}: <b>{info.remaining}</b>
+            {info.product === 'planner' ? tr(lang, 'планеров', 'планерів') : info.product === 'compat' ? tr(lang, 'совместимость', 'сумісність') : tr(lang, 'разборов', 'розборів')}: <b>{info.remaining}</b>
           </span>
         )}
       </nav>
@@ -232,6 +280,9 @@ export default function Success() {
             </a>
             <a className="btn btn-ghost" href="/plan">
               {tr(lang, 'Маршрут к цели на год', 'Маршрут до мети на рік')} · {PLANNER_PRICE}
+            </a>
+            <a className="btn btn-ghost" href="/#compat">
+              {tr(lang, 'Совместимость пары', 'Сумісність пари')} · {PLANNER_PRICE}
             </a>
           </div>
           <SavedList />
@@ -272,6 +323,14 @@ export default function Success() {
         </>
       )}
 
+      {state === 'compat' && currentCompat && (
+        <>
+          <CompatView saved={currentCompat} />
+          <Upsell product="planner" />
+          <Upsell product="reports" />
+        </>
+      )}
+
       {state === 'planner' && currentPlanner && (
         <>
           <PlannerView saved={currentPlanner} />
@@ -286,7 +345,15 @@ export default function Success() {
             <p className="eyebrow">{tr(lang, 'Спасибо за оплату', 'Дякуємо за оплату')}</p>
             <h1>
               {info.remaining <= 0 ? (
-                info.product === 'planner' ? tr(lang, 'Ваш планер уже создан', 'Ваш планер уже створено') : tr(lang, 'Все разборы использованы', 'Усі розбори використано')
+                info.product === 'planner'
+                  ? tr(lang, 'Ваш планер уже создан', 'Ваш планер уже створено')
+                  : info.product === 'compat'
+                    ? tr(lang, 'Разбор совместимости уже создан', 'Розбір сумісності вже створено')
+                    : tr(lang, 'Все разборы использованы', 'Усі розбори використано')
+              ) : info.product === 'compat' ? (
+                <>
+                  {tr(lang, 'Узнаем', 'Дізнаємося')} <span className="gold-text">{tr(lang, 'совместимость вашей пары', 'сумісність вашої пари')}</span>
+                </>
               ) : info.product === 'planner' ? (
                 <>
                   {tr(lang, 'Проложим ваш', 'Прокладемо ваш')} <span className="gold-text">{tr(lang, 'маршрут к цели', 'маршрут до мети')}</span>
@@ -300,6 +367,15 @@ export default function Success() {
           </section>
 
           {info.remaining > 0 && info.product === 'planner' && <PlannerForm onSubmit={submitPlanner} error={error} />}
+
+          {info.remaining > 0 && info.product === 'compat' && (
+            <form className="card order-form" onSubmit={submitCompat} data-reveal>
+              <CompatFields v={pair} set={(k, val) => setPair({ ...pair, [k]: val })} prefix="sc" />
+              {error && <p className="error">{error}</p>}
+              <button className="btn btn-gold btn-lg btn-block">{tr(lang, 'Получить разбор пары', 'Отримати розбір пари')}</button>
+              <p className="small muted center">{tr(lang, 'Подготовка займёт 1–2 минуты. Не закрывайте страницу.', 'Підготовка займе 1–2 хвилини. Не закривайте сторінку.')}</p>
+            </form>
+          )}
 
           {info.remaining > 0 && info.product === 'reports' && (
             <form className="card order-form" onSubmit={submitReport} data-reveal>

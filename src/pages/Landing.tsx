@@ -5,6 +5,7 @@ import { tr, useLang } from '../lang';
 import LangSwitch from '../components/LangSwitch';
 import { PLANNER_PRICE, PRICE_LABEL, loadLastSession, loadPendingDate, paymentUrl, savePendingDate } from '../api';
 import PlannerShowcase from '../components/PlannerShowcase';
+import CompatTeaser from '../components/CompatTeaser';
 import { MatrixGrid, Medallions } from '../components/NumbersView';
 import Seal from '../components/Seal';
 import { useReveal } from '../components/useReveal';
@@ -131,6 +132,9 @@ export default function Landing() {
     setCalc(calculate(date, YEAR));
     window.setTimeout(() => document.getElementById('free')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
   };
+  useEffect(() => {
+    if (window.location.hash === '#compat') window.setTimeout(() => document.getElementById('compat')?.scrollIntoView({ block: 'start' }), 200);
+  }, []);
   const [parallax, setParallax] = useState(0);
   const [nearPrice, setNearPrice] = useState(false);
   useEffect(() => {
@@ -298,6 +302,8 @@ export default function Landing() {
           </p>
         </div>
       </section>
+
+      <CompatTeaser />
 
       <section className="section" id="faq">
         <div className="section-head" data-reveal>

@@ -478,3 +478,33 @@ select:focus, textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 4px 
 .lang-switch button { border: 0; background: transparent; color: var(--muted); font: 700 0.78rem var(--sans); padding: 6px 10px; border-radius: 999px; cursor: pointer; letter-spacing: 0.05em; }
 .lang-switch button.on { background: linear-gradient(180deg, #f6dc94, #c99d45); color: #1d1408; }
 .topbar { padding-right: 96px; }
+
+/* ── Совместимость пары ── */
+.compat-card { max-width: 640px; margin: 0 auto; }
+.compat-fields { display: grid; gap: 14px; }
+.compat-fields fieldset { border: 1px solid var(--line); border-radius: 14px; padding: 6px 14px 14px; margin: 0; min-width: 0; }
+.compat-fields legend { padding: 0 8px; color: var(--gold-2); font: 700 1.15rem var(--serif); }
+.compat-fields label { margin-top: 8px; }
+.compat-card .btn-ghost { margin-top: 14px; white-space: normal; }
+.compat-pay { margin-top: 14px; white-space: normal; text-align: center; line-height: 1.2; }
+.compat-teaser { text-align: center; margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line); }
+.compat-score b { display: block; font: 700 3.6rem/1 var(--num); color: var(--gold-2); text-shadow: 0 0 26px rgba(241, 213, 138, 0.45); }
+.compat-score span { font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.compat-score.big b { font-size: 4.6rem; }
+.compat-badges { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 10px; }
+.tone { border-radius: 14px; padding: 10px; border: 1px solid var(--line); background: rgba(8, 6, 4, 0.5); }
+.tone small { display: block; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.tone b { font: 700 1.2rem var(--serif); }
+.tone-harmony { --tc: #8fd17a; } .tone-mirror { --tc: #b9a4ff; } .tone-good { --tc: #d8e06a; } .tone-work { --tc: #f1d58a; } .tone-tension { --tc: #ff9f7a; }
+.tone b, .period-year b, .period-year small { color: var(--tc, var(--gold-2)); }
+.tone { border-color: color-mix(in srgb, var(--tc, #d9b35b) 45%, transparent); }
+.compat-years { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 10px 0; }
+.tone-dot { font: 700 0.8rem var(--num); padding: 5px 9px; border-radius: 999px; color: #1d1408; background: var(--tc); }
+.periods { display: grid; gap: 12px; }
+.period { display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding: 12px 0 12px 12px; border-left: 3px solid var(--tc); }
+.period h3 { font-size: 1.2rem; margin-bottom: 4px; color: var(--ink); }
+.period p { margin: 0 0 6px; }
+.period-year b { display: block; font: 700 1.3rem var(--num); }
+.period-year small { font-size: 0.68rem; line-height: 1.2; display: block; }
+@media (min-width: 720px) { .compat-fields { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 430px) { .brand span { display: none; } }

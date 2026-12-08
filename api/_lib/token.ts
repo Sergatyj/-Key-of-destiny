@@ -25,7 +25,7 @@ const TTL_MS = 365 * 24 * 3600 * 1000;
 
 export interface TokenPayload<T = unknown> {
   sessionId: string;
-  type: 'report' | 'planner';
+  type: 'report' | 'planner' | 'compat';
   doc: T;
   exp: number;
 }
@@ -45,7 +45,7 @@ export function readToken(token: unknown): TokenPayload<any> | null {
   try {
     const p = JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
     if (!p || typeof p.exp !== 'number' || p.exp < Date.now()) return null;
-    if (p.type !== 'report' && p.type !== 'planner') return null;
+    if (p.type !== 'report' && p.type !== 'planner' && p.type !== 'compat') return null;
     return p;
   } catch {
     return null;

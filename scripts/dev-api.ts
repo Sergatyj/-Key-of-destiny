@@ -16,6 +16,7 @@ const routes: Record<string, () => Promise<any>> = {
   '/api/report': () => import('../api/report.ts'),
   '/api/pdf': () => import('../api/pdf.ts'),
   '/api/planner': () => import('../api/planner.ts'),
+  '/api/compat': () => import('../api/compat.ts'),
 };
 
 createServer(async (req, res: any) => {
