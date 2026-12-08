@@ -1,6 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "cleanUrls": true,
   "functions": {
     "api/report.ts": {
       "maxDuration": 300
@@ -16,6 +15,14 @@
     }
   },
   "rewrites": [
+    {
+      "source": "/otvety",
+      "destination": "/otvety.html"
+    },
+    {
+      "source": "/otvety/:slug",
+      "destination": "/otvety/:slug.html"
+    },
     {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
