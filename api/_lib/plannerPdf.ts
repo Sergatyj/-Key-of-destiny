@@ -92,7 +92,7 @@ export function buildPlannerDoc(p: Planner): TDocumentDefinitions {
   );
 
   // 3. Карта маршрута
-  c.push(h1(t('Карта маршрута'), { pageBreak: 'before' }), para(t('Четыре квартала и двенадцать вех. Отмечайте галочкой каждую достигнутую веху.'), { color: GOLD, fontSize: 9.5 }), rule());
+  c.push(h1(t('Карта маршрута'), { pageBreak: 'before' }), para(t('Четыре квартала и двенадцать результатов месяцев. Отмечайте галочкой каждый достигнутый результат.'), { color: GOLD, fontSize: 9.5 }), rule());
   c.push({
     table: {
       widths: ['*', '*'],
@@ -186,7 +186,7 @@ export function buildPlannerDoc(p: Planner): TDocumentDefinitions {
       },
       { text: m.theme, font: 'Cormorant', bold: true, fontSize: 15, color: GOLD, margin: [0, -4, 0, 0] },
       rule([0, 6, 0, 2]),
-      label(t('Веха — результат к концу месяца')),
+      label(t('Результат месяца')),
       para(m.milestone, { bold: true }),
       label(t('Ключевые действия')),
       ...m.actions.slice(0, 5).map(checkbox),

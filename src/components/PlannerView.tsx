@@ -61,7 +61,7 @@ export default function PlannerView({ saved }: { saved: SavedPlanner }) {
             <span className="glyph" aria-hidden>{m.month.slice(0, 3)}</span>
             {m.month} · {m.theme}
           </h2>
-          <p><b>{tr(lang, 'Веха', 'Віха')}:</b> {m.milestone}</p>
+          <p><b>{tr(lang, 'Результат месяца', 'Результат місяця')}:</b> {m.milestone}</p>
           <ul>
             {m.actions.map((a, i) => (
               <li key={i}>{a}</li>
