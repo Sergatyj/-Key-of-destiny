@@ -2,49 +2,63 @@
 // Запуск: npx tsx scripts/blank-planner.ts [год] [путь.pdf]
 import { writeFileSync } from 'node:fs';
 import type { Content } from 'pdfmake/interfaces';
-import { DARK, GOLD, INK, pageBackground, renderDoc, sealImage } from '../api/_lib/pdf.ts';
+import { DARK, GOLD as GOLD_C, INK, pageBackground as bgColor, renderDoc, sealImage } from '../api/_lib/pdf.ts';
+
+const GOLD_BW = '#333333';
 
 const YEAR = Number(process.argv[2] || 2027);
+/** BW=1 — версия для чёрно-белой печати: белый фон, тёмные рамки и подписи. */
+const BW = process.env.BW === '1';
+const GOLD = BW ? GOLD_BW : GOLD_C;
+const pageBackground = BW
+  ? (_page: number, size: any): any => ({
+      canvas: [
+        { type: 'rect', x: 18, y: 18, w: size.width - 36, h: size.height - 36, lineWidth: 1.2, lineColor: '#333333' },
+        { type: 'rect', x: 24, y: 24, w: size.width - 48, h: size.height - 48, lineWidth: 0.4, lineColor: '#333333' },
+      ],
+    })
+  : bgColor;
 const OUT = process.argv[3] || `Planer-${YEAR}-dlya-zapolneniya.pdf`;
 const W = 495;
-const LIGHT = '#c9b48a';
+const LIGHT = BW ? '#777777' : '#a88d5c'; // линии для письма — темнее, чтобы хорошо пропечатывались
+const ACCENT = BW ? '#222222' : '#7a5716'; // подписи разделов — контрастнее
 const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 
 const h1 = (text: string, extra: Record<string, unknown> = {}): Content => ({ text, font: 'Cormorant', bold: true, fontSize: 28, color: DARK, ...extra }) as Content;
-const h2 = (text: string): Content => ({ text, font: 'Cormorant', bold: true, fontSize: 16, color: GOLD, margin: [0, 10, 0, 4] });
-const label = (text: string, m: [number, number, number, number] = [0, 10, 0, 2]): Content => ({ text: text.toUpperCase(), fontSize: 7.5, color: GOLD, characterSpacing: 1.3, margin: m });
-const para = (text: string, extra: Record<string, unknown> = {}): Content => ({ text, fontSize: 10, lineHeight: 1.35, color: INK, ...extra }) as Content;
-const hint = (text: string): Content => para(text, { color: GOLD, fontSize: 9 });
+const h2 = (text: string): Content => ({ text, font: 'Cormorant', bold: true, fontSize: 19, color: ACCENT, margin: [0, 10, 0, 4] });
+const label = (text: string, m: [number, number, number, number] = [0, 10, 0, 2]): Content => ({ text: text.toUpperCase(), fontSize: 9, bold: true, color: ACCENT, characterSpacing: 1, margin: m });
+const para = (text: string, extra: Record<string, unknown> = {}): Content => ({ text, fontSize: 11, lineHeight: 1.35, color: INK, ...extra }) as Content;
+const hint = (text: string): Content => para(text, { color: ACCENT, fontSize: 10 });
 const rule = (): Content => ({ canvas: [{ type: 'line', x1: 0, y1: 0, x2: W, y2: 0, lineWidth: 0.6, lineColor: GOLD }], margin: [0, 6, 0, 4] });
 const lines = (n: number, gap = 20, width = W): Content => ({
-  canvas: Array.from({ length: n }, (_, i) => ({ type: 'line' as const, x1: 0, y1: gap * (i + 1), x2: width, y2: gap * (i + 1), lineWidth: 0.4, lineColor: LIGHT })),
+  canvas: Array.from({ length: n }, (_, i) => ({ type: 'line' as const, x1: 0, y1: gap * (i + 1), x2: width, y2: gap * (i + 1), lineWidth: 0.6, lineColor: LIGHT })),
   margin: [0, 0, 0, 4],
 });
 const box = (title: string, body: Content[]): Content => ({
-  table: { widths: ['*'], body: [[{ stack: [label(title, [0, 6, 0, 2]), ...body], margin: [10, 0, 10, 6], fillColor: '#fbf6ea' }]] },
+  table: { widths: ['*'], body: [[{ stack: [label(title, [0, 6, 0, 2]), ...body], margin: [10, 0, 10, 6], fillColor: BW ? '#ffffff' : '#fbf6ea' }]] },
   layout: { hLineColor: () => GOLD, vLineColor: () => GOLD, hLineWidth: () => 0.6, vLineWidth: () => 0.6 },
   margin: [0, 4, 0, 4],
 });
 const checkLine = (width = W): Content => ({
   columns: [
     { width: 14, canvas: [{ type: 'rect', x: 0, y: 8, w: 9, h: 9, lineWidth: 0.8, lineColor: GOLD }] },
-    { width: '*', canvas: [{ type: 'line', x1: 0, y1: 17, x2: width - 14, y2: 17, lineWidth: 0.4, lineColor: LIGHT }] },
+    { width: '*', canvas: [{ type: 'line', x1: 0, y1: 17, x2: width - 14, y2: 17, lineWidth: 0.6, lineColor: LIGHT }] },
   ],
   margin: [0, 0, 0, 3],
 });
 const labeledLine = (lab: string, width = W, lw = 90): Content => ({
   columns: [
-    { width: lw, text: lab, fontSize: 9.5, color: INK, margin: [0, 6, 0, 0] },
-    { width: '*', canvas: [{ type: 'line', x1: 0, y1: 18, x2: width - lw, y2: 18, lineWidth: 0.4, lineColor: LIGHT }] },
+    { width: lw, text: lab, fontSize: 11, color: INK, margin: [0, 6, 0, 0] },
+    { width: '*', canvas: [{ type: 'line', x1: 0, y1: 18, x2: width - lw, y2: 18, lineWidth: 0.6, lineColor: LIGHT }] },
   ],
   margin: [0, 0, 0, 2],
 });
 
 function habitTracker(): Content {
-  const days = Array.from({ length: 31 }, (_, i) => ({ text: String(i + 1), fontSize: 6, color: GOLD, alignment: 'center' as const }));
+  const days = Array.from({ length: 31 }, (_, i) => ({ text: String(i + 1), fontSize: 7, color: ACCENT, alignment: 'center' as const }));
   const empty = () => Array.from({ length: 31 }, () => ({ text: ' ', fontSize: 8 }));
   return {
-    table: { widths: [80, ...Array(31).fill('*')], body: [[{ text: 'Привычка', fontSize: 7, color: GOLD }, ...days], ...[0, 1, 2].map(() => [{ text: ' ', fontSize: 10 }, ...empty()])] },
+    table: { widths: [80, ...Array(31).fill('*')], body: [[{ text: 'Привычка', fontSize: 8, bold: true, color: ACCENT }, ...days], ...[0, 1, 2].map(() => [{ text: ' ', fontSize: 10 }, ...empty()])] },
     layout: { hLineColor: () => LIGHT, vLineColor: () => LIGHT, hLineWidth: () => 0.4, vLineWidth: () => 0.4, paddingLeft: () => 1, paddingRight: () => 1 },
     margin: [0, 2, 0, 6],
   };
@@ -56,7 +70,7 @@ const ticks = (nums: number[]): Content => ({
     width: 34,
     columns: [
       { width: 13, canvas: [{ type: 'rect', x: 0, y: 2, w: 9, h: 9, lineWidth: 0.8, lineColor: GOLD }] },
-      { width: '*', text: String(n), fontSize: 11, color: INK },
+      { width: '*', text: String(n), fontSize: 12.5, bold: true, color: INK },
     ],
   })),
   margin: [0, 2, 0, 2],
@@ -66,7 +80,7 @@ function matrixGrid(values: Record<number, string> = {}, cw = 80, big = 22): Con
   const cell = (n: number): any => ({
     stack: [
       { text: values[n] || ' ', fontSize: big, font: 'Lora', bold: true, color: DARK, alignment: 'center' as const },
-      { text: String(n), fontSize: 8, color: GOLD, alignment: 'right' as const },
+      { text: String(n), fontSize: 9, color: ACCENT, alignment: 'right' as const },
     ],
     margin: [4, 4, 4, 2],
   });
@@ -84,7 +98,7 @@ c.push(
   { text: 'КОД СУДЬБЫ', font: 'Cormorant', bold: true, fontSize: 14, color: GOLD, alignment: 'center', characterSpacing: 5 },
   h1(`Маршрут к цели · ${YEAR}`, { alignment: 'center', fontSize: 34, margin: [0, 6, 0, 30] }),
   { columns: [{ width: '*', text: '' }, { width: 300, stack: [labeledLine('Имя', 300, 70), labeledLine('Дата рождения', 300, 110)] }, { width: '*', text: '' }] },
-  { text: '«Капитан без проложенного курса никогда не приходит в свою гавань».', fontSize: 9.5, italics: true, color: GOLD, alignment: 'center', margin: [0, 70, 0, 0] },
+  { text: '«Капитан без проложенного курса никогда не приходит в свою гавань».', fontSize: 10.5, italics: true, color: GOLD, alignment: 'center', margin: [0, 70, 0, 0] },
 );
 
 // 2. Как пользоваться
@@ -215,22 +229,22 @@ c.push(
       body: [
         [
           { text: '', fontSize: 7 },
-          { text: 'ЧТО ДАЁТ', fontSize: 7, color: GOLD, characterSpacing: 1 },
-          { text: 'ЕСЛИ ЦИФРЫ НЕТ — ЧТО ДЕЛАТЬ', fontSize: 7, color: GOLD, characterSpacing: 1 },
+          { text: 'ЧТО ДАЁТ', fontSize: 8, bold: true, color: ACCENT, characterSpacing: 1 },
+          { text: 'ЕСЛИ ЦИФРЫ НЕТ — ЧТО ДЕЛАТЬ', fontSize: 8, bold: true, color: ACCENT, characterSpacing: 1 },
         ],
         ...DIGITS.map(([n, gives, todo]) => [
           { text: String(n), font: 'Lora', bold: true, fontSize: 12, color: GOLD },
-          { text: gives, fontSize: 8.8, color: INK, lineHeight: 1.2 },
-          { text: todo, fontSize: 8.8, color: INK, lineHeight: 1.2 },
+          { text: gives, fontSize: 9.5, color: INK, lineHeight: 1.15 },
+          { text: todo, fontSize: 9.5, color: INK, lineHeight: 1.15 },
         ]),
       ],
     },
     layout: { hLineColor: () => LIGHT, vLineWidth: () => 0, hLineWidth: (i: number) => (i === 0 ? 0 : 0.4), paddingTop: () => 3, paddingBottom: () => 3 },
   },
   label('Каких цифр мне не хватает'),
-  lines(1),
+  lines(1, 18),
   label('Мои 2–3 привычки на год (перенесите их в трекер привычек каждого месяца)'),
-  lines(3),
+  lines(2, 18),
 );
 
 
@@ -238,9 +252,9 @@ c.push(
 type Recipe = { n: string; title: string; why: string; steps: string[]; sign: string };
 const recipe = (r: Recipe): Content => ({
   ...(box(`Нет ${r.n} — ${r.title}`, [
-    para(r.why, { fontSize: 8.8, italics: true, lineHeight: 1.25 }),
-    { ul: r.steps, fontSize: 8.8, lineHeight: 1.2, color: INK, markerColor: GOLD, margin: [4, 2, 0, 2] } as Content,
-    para(`Признак, что наработано: ${r.sign}`, { fontSize: 8.5, color: GOLD, lineHeight: 1.2 }),
+    para(r.why, { fontSize: 9.8, italics: true, lineHeight: 1.25 }),
+    { ul: r.steps, fontSize: 9.8, lineHeight: 1.2, color: INK, markerColor: GOLD, margin: [4, 2, 0, 2] } as Content,
+    para(`Признак, что наработано: ${r.sign}`, { fontSize: 10.5, color: GOLD, lineHeight: 1.2 }),
   ]) as object),
   unbreakable: true,
 }) as Content;
@@ -336,9 +350,19 @@ const OTHER: Recipe[] = [
 
 c.push(
   h1('Как закрыть линию денег', { pageBreak: 'before' }),
-  hint('Линия денег — 1, 4, 7. Линия миллионера — 1, 4, 7, 8, 9. Если в вашей матрице нет какой-то из этих цифр — начните с неё: это главные привычки на год.'),
+  hint('Линия денег — 1, 4, 7 (нижний ряд). Если в вашей матрице нет какой-то из этих цифр — начните с неё: это главные привычки на год.'),
   rule(),
-  ...MONEY.map(recipe),
+  ...MONEY.filter((r) => ['1', '4', '7'].includes(r.n)).map(recipe),
+);
+
+c.push(
+  h1('Линия миллионера', { pageBreak: 'before' }),
+  hint('Линия миллионера — 1, 4, 7, 8, 9: линия денег плюс труд (8) и действие (9). Когда закрыта линия денег, следующий шаг — наработать 8 и 9, если их нет.'),
+  rule(),
+  ...MONEY.filter((r) => ['8', '9'].includes(r.n)).map(recipe),
+  box('Как работает линия миллионера', [
+    para('Действие (9) и труд (8) — это «двигатель», энергия (7) — «топливо», цель (4) — «пункт назначения», ваше «Я» (1) — «водитель». Когда все пять на месте, энергия действия и труда идёт прямо в цель — и цель начинает сбываться.', { fontSize: 10.5 }),
+  ]),
 );
 
 c.push(
@@ -352,13 +376,13 @@ c.push(
       'Первые изменения — через 3–4 недели, устойчивая привычка — через 8–12 недель.',
       'Работает связка: привычка + окружение + отчёт перед кем-то.',
       'Отмечайте выбранные привычки в трекере каждого месяца.',
-    ], fontSize: 9.2, lineHeight: 1.3, color: INK, markerColor: GOLD } as Content,
+    ], fontSize: 10, lineHeight: 1.3, color: INK, markerColor: GOLD } as Content,
   ]),
 );
 
 // Пример обратного планирования
 const PEN = '#2f4a8a';
-const pen = (text: string, extra: Record<string, unknown> = {}): Content => ({ text, italics: true, fontSize: 9, color: PEN, lineHeight: 1.2, ...extra }) as Content;
+const pen = (text: string, extra: Record<string, unknown> = {}): Content => ({ text, italics: true, fontSize: 10, color: PEN, lineHeight: 1.2, ...extra }) as Content;
 const PLAN: [string, string, string][] = [
   ['Декабрь', '10 000 € в месяц', 'Курс — 40 продаж, 2 группы по 12 человек, 15 консультаций. Отпраздновать результат!'],
   ['Ноябрь', '9 000 €', 'Новогодняя акция курса, запуск 2-й группы, 1 вебинар в неделю'],
@@ -379,10 +403,10 @@ c.push(
   hint('Так заполняется «Карта маршрута» и страницы месяцев. Пример: эксперт, который сейчас зарабатывает 1 500 € в месяц на консультациях.'),
   rule(),
   box('Шаг 1. Цель по 4 вопросам', [
-    { text: [{ text: 'Что хочу: ', bold: true, color: INK }, { text: 'доход 10 000 € в месяц от своего дела.', italics: true, color: PEN }], fontSize: 9.2 },
-    { text: [{ text: 'Когда: ', bold: true, color: INK }, { text: `к 31.12.${YEAR}.`, italics: true, color: PEN }], fontSize: 9.2 },
-    { text: [{ text: 'Для чего: ', bold: true, color: INK }, { text: 'чтобы семья жила спокойно и я сам решал, как провожу время.', italics: true, color: PEN }], fontSize: 9.2 },
-    { text: [{ text: 'Чтобы что: ', bold: true, color: INK }, { text: 'помогать людям и путешествовать 2 раза в год.', italics: true, color: PEN }], fontSize: 9.2 },
+    { text: [{ text: 'Что хочу: ', bold: true, color: INK }, { text: 'доход 10 000 € в месяц от своего дела.', italics: true, color: PEN }], fontSize: 10 },
+    { text: [{ text: 'Когда: ', bold: true, color: INK }, { text: `к 31.12.${YEAR}.`, italics: true, color: PEN }], fontSize: 10 },
+    { text: [{ text: 'Для чего: ', bold: true, color: INK }, { text: 'чтобы семья жила спокойно и я сам решал, как провожу время.', italics: true, color: PEN }], fontSize: 10 },
+    { text: [{ text: 'Чтобы что: ', bold: true, color: INK }, { text: 'помогать людям и путешествовать 2 раза в год.', italics: true, color: PEN }], fontSize: 10 },
   ]),
   para(
     'Шаг 2. Начинаем с конца. Пишем декабрь — цель достигнута. Затем спрашиваем себя: «Что должно быть к концу ноября, чтобы в декабре было 10 000?» — и так идём назад до января. Январь пишем последним: это первый шаг, который мы делаем уже сейчас.',
@@ -394,9 +418,9 @@ c.push(
       headerRows: 1,
       body: [
         [
-          { text: 'МЕСЯЦ', fontSize: 7, color: GOLD, characterSpacing: 1 },
-          { text: 'РЕЗУЛЬТАТ МЕСЯЦА', fontSize: 7, color: GOLD, characterSpacing: 1 },
-          { text: 'ЧТО ДЕЛАЮ, ЧТОБЫ К НЕМУ ПРИЙТИ', fontSize: 7, color: GOLD, characterSpacing: 1 },
+          { text: 'МЕСЯЦ', fontSize: 8, bold: true, color: ACCENT, characterSpacing: 1 },
+          { text: 'РЕЗУЛЬТАТ МЕСЯЦА', fontSize: 8, bold: true, color: ACCENT, characterSpacing: 1 },
+          { text: 'ЧТО ДЕЛАЮ, ЧТОБЫ К НЕМУ ПРИЙТИ', fontSize: 8, bold: true, color: ACCENT, characterSpacing: 1 },
         ],
         ...PLAN.map(([m, r, a], i) => [
           { text: `${i + 1}. ${m}`, font: 'Cormorant', bold: true, fontSize: 11.5, color: DARK },
@@ -437,15 +461,15 @@ c.push(
     'Первый эфир, 7 постов, 5 разговоров, 4 консультации',
     'Видео на YouTube, сбор отзывов, 5 консультаций',
     'Второй эфир, итоги месяца, план на апрель',
-  ].map((t, i) => ({ columns: [{ width: 60, text: `Неделя ${i + 1}`, fontSize: 9, color: GOLD }, pen(t)], margin: [0, 3, 0, 3] }) as Content),
+  ].map((t, i) => ({ columns: [{ width: 60, text: `Неделя ${i + 1}`, fontSize: 10.5, bold: true, color: ACCENT }, pen(t)], margin: [0, 3, 0, 3] }) as Content),
   label('Трекер привычек'),
   {
     table: {
       widths: [110, ...Array(14).fill('*')],
       body: [
-        [{ text: 'Привычка', fontSize: 7, color: GOLD }, ...Array.from({ length: 14 }, (_, i) => ({ text: String(i + 1), fontSize: 6, color: GOLD, alignment: 'center' as const }))],
+        [{ text: 'Привычка', fontSize: 8, bold: true, color: ACCENT }, ...Array.from({ length: 14 }, (_, i) => ({ text: String(i + 1), fontSize: 7, color: ACCENT, alignment: 'center' as const }))],
         ...['Пост в соцсетях', 'Спорт 30 минут', 'Цель — перечитать утром'].map((h, r) => [
-          pen(h, { fontSize: 8.5 }),
+          pen(h, { fontSize: 10.5 }),
           ...Array.from({ length: 14 }, (_, d) => ({ text: (d + r) % 6 === 4 ? '' : '×', fontSize: 9, bold: true, color: PEN, alignment: 'center' as const })),
         ]),
       ],
@@ -454,11 +478,11 @@ c.push(
     margin: [0, 2, 0, 8],
   } as Content,
   box('Итоги месяца', [
-    para('Что получилось:', { fontSize: 9, color: GOLD }),
+    para('Что получилось:', { fontSize: 10, bold: true, color: ACCENT }),
     pen('16 консультаций, доход 2 400 €. Пришли 3 клиента по рекомендации.'),
-    para('Что мешало и что я изменю:', { fontSize: 9, color: GOLD, margin: [0, 6, 0, 0] }),
+    para('Что мешало и что я изменю:', { fontSize: 10, bold: true, color: ACCENT, margin: [0, 6, 0, 0] }),
     pen('Пропускал посты в выходные. Буду готовить посты на неделю вперёд в воскресенье.'),
-    { text: [{ text: 'Прогресс к цели: ', fontSize: 9.5, color: INK }, { text: '24 %', italics: true, color: PEN, fontSize: 10.5 }], margin: [0, 6, 0, 0] },
+    { text: [{ text: 'Прогресс к цели: ', fontSize: 10.5, color: INK }, { text: '24 %', italics: true, color: PEN, fontSize: 10.5 }], margin: [0, 6, 0, 0] },
   ]),
 );
 
@@ -509,15 +533,15 @@ MONTHS.forEach((m) => {
     ...[1, 2, 3, 4, 5].map(() => checkLine()),
     { columns: [{ stack: [label('Измеряю'), lines(1, 18, 230)] }, { stack: [label('Главный фокус месяца'), lines(1, 18, 230)] }], columnGap: 20 },
     label('Задачи по неделям'),
-    ...[1, 2, 3, 4, 5].map((w) => ({ columns: [{ width: 60, text: `Неделя ${w}`, fontSize: 9, color: GOLD, margin: [0, 6, 0, 0] }, { width: '*', stack: [lines(1, 16, W - 60)] }] }) as Content),
+    ...[1, 2, 3, 4, 5].map((w) => ({ columns: [{ width: 60, text: `Неделя ${w}`, fontSize: 10.5, bold: true, color: ACCENT, margin: [0, 6, 0, 0] }, { width: '*', stack: [lines(1, 16, W - 60)] }] }) as Content),
     label('Трекер привычек'),
     habitTracker(),
     box('Итоги месяца', [
-      para('Что получилось:', { fontSize: 9, color: GOLD }),
+      para('Что получилось:', { fontSize: 10, bold: true, color: ACCENT }),
       lines(1, 16, W - 24),
-      para('Что мешало и что я изменю:', { fontSize: 9, color: GOLD }),
+      para('Что мешало и что я изменю:', { fontSize: 10, bold: true, color: ACCENT }),
       lines(1, 16, W - 24),
-      para('Прогресс к цели:  ____ %', { fontSize: 9.5 }),
+      para('Прогресс к цели:  ____ %', { fontSize: 10.5 }),
     ]),
   );
 });
