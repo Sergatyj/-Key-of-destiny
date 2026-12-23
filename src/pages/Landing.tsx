@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { calculate, defaultTargetYear, parseDate, type SuicaiCalc } from '../../shared/suicai';
-import { tables } from '../../shared/tables';
+import { defaultTargetYear, parseDate } from '../../shared/suicai';
 import { tr, useLang } from '../lang';
 import LangSwitch from '../components/LangSwitch';
 import { PLANNER_PRICE, PRICE_LABEL, loadLastSession, loadPendingDate, paymentUrl, savePendingDate } from '../api';
 import PlannerShowcase from '../components/PlannerShowcase';
 import CompatTeaser from '../components/CompatTeaser';
-import { MatrixGrid, Medallions } from '../components/NumbersView';
 import Seal from '../components/Seal';
 import { useReveal } from '../components/useReveal';
 
@@ -43,62 +41,6 @@ function PayButton({ className = '', children }: { className?: string; children?
   );
 }
 
-function FreeResult({ calc }: { calc: SuicaiCalc | null }) {
-  useReveal([calc]);
-  const lang = useLang();
-  const T = tables(lang);
-  if (!calc) return null;
-  const { CONSCIOUSNESS, MISSION, PERSONAL_YEAR } = T;
-  return (
-    <section className="section" id="free">
-        <div id="free-result" className="free-result">
-          <div data-reveal>
-            <Medallions calc={calc} />
-          </div>
-          <div className="card" data-reveal>
-            <h3 className="card-title">
-              {tr(lang, 'Сознание', 'Свідомість')} {calc.consciousness} — {CONSCIOUSNESS[calc.consciousness].title}
-            </h3>
-            <p>{CONSCIOUSNESS[calc.consciousness].text}</p>
-            <h3 className="card-title">
-              {tr(lang, 'Миссия', 'Місія')} {calc.mission} — {MISSION[calc.mission].title}
-            </h3>
-            <p>{MISSION[calc.mission].text}</p>
-            <h3 className="card-title">
-              {calc.targetYear}: {PERSONAL_YEAR[calc.personalYear].title}
-            </h3>
-            <p>{PERSONAL_YEAR[calc.personalYear].text}</p>
-          </div>
-          <div className="card" data-reveal>
-            <h3 className="card-title">{tr(lang, 'Матрица вашей даты', 'Матриця вашої дати')}</h3>
-            <MatrixGrid calc={calc} />
-          </div>
-          <div className="card locked" data-reveal>
-            <div className="locked-blur" aria-hidden>
-              <p>{tr(lang, 'Деньги и реализация: ваш доход растёт там, где вы…', 'Гроші та реалізація: ваш дохід зростає там, де ви…')}</p>
-              <p>{tr(lang, 'Прогноз по сезонам: зима — время…, весна приносит…', 'Прогноз за сезонами: зима — час…, весна приносить…')}</p>
-              <p>{tr(lang, 'Три лучших месяца года для важных решений: …', 'Три найкращі місяці року для важливих рішень: …')}</p>
-            </div>
-            <div className="locked-cta">
-              <p>
-                {lang === 'uk' ? (
-                  <>
-                    <b>Повний розбір</b> — місія та призначення, чим займатися, які навички розвивати й чого навчатися, прогноз на {calc.targetYear}: гроші, стосунки, здоров'я, найкращі місяці. Для дитини — таланти, гуртки та професії майбутнього.
-                  </>
-                ) : (
-                  <>
-                    <b>Полный разбор</b> — миссия и предназначение, чем заниматься, какие навыки развивать и чему учиться, прогноз на {calc.targetYear}: деньги, отношения, здоровье, лучшие месяцы. Для ребёнка — таланты, кружки и профессии будущего.
-                  </>
-                )}
-              </p>
-              <PayButton>{tr(lang, 'Открыть полный разбор', 'Відкрити повний розбір')} · {PRICE_LABEL}</PayButton>
-            </div>
-          </div>
-        </div>
-    </section>
-  );
-}
-
 const FAQ = {
   ru: [
     ['Что такое Сюцай?', 'Сюцай — популярная методика психологии цифр. По дате рождения рассчитываются число сознания (по дню рождения), число миссии (по всей дате) и матрица цифр. Они описывают характер, таланты и жизненные задачи человека.'],
@@ -121,17 +63,6 @@ export default function Landing() {
   useReveal([lang]);
   const hasAccess = useMemo(() => !!loadLastSession(), []);
   const [date, setDate] = useState(loadPendingDate);
-  const [calc, setCalc] = useState<SuicaiCalc | null>(null);
-  const showFree = () => {
-    if (!parseDate(date)) {
-      document.getElementById('hero-date-card')?.classList.add('need');
-      document.getElementById('hero-date')?.focus();
-      return;
-    }
-    savePendingDate(date);
-    setCalc(calculate(date, YEAR));
-    window.setTimeout(() => document.getElementById('free')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
-  };
   useEffect(() => {
     if (window.location.hash === '#compat') window.setTimeout(() => document.getElementById('compat')?.scrollIntoView({ block: 'start' }), 200);
   }, []);
@@ -188,17 +119,12 @@ export default function Landing() {
           />
           <p className="need-hint">{tr(lang, 'Сначала введите дату рождения ↑', 'Спершу введіть дату народження ↑')}</p>
           <PayButton className="btn-block">{tr(lang, 'Получить полный разбор', 'Отримати повний розбір')} · {PRICE_LABEL}</PayButton>
-          <button type="button" className="link-btn" onClick={showFree}>
-            {tr(lang, 'или бесплатно посмотреть мои числа →', 'або безкоштовно переглянути мої числа →')}
-          </button>
         </form>
         <p className="hero-note">{tr(lang, `2 разбора за ${PRICE_LABEL} — для себя и ребёнка · скачивание в PDF`, `2 розбори за ${PRICE_LABEL} — для себе й дитини · завантаження в PDF`)}</p>
         <div className="scroll-cue" aria-hidden>
           <span />
         </div>
       </section>
-
-      <FreeResult calc={calc} />
 
       <section className="section" id="what">
         <div className="section-head" data-reveal>

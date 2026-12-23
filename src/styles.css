@@ -217,9 +217,9 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; }
 
 /* ── Блоки лендинга ── */
 .grid-2 { display: grid; gap: 16px; }
-.feature ul, .price ul { list-style: none; padding: 0; margin: 0; }
-.feature li, .price li { padding: 9px 0 9px 28px; position: relative; border-bottom: 1px dashed rgba(217, 179, 91, 0.14); }
-.feature li::before, .price li::before { content: '✦'; position: absolute; left: 4px; color: var(--gold); }
+.feature ul, .price ul, .compat-includes { list-style: none; padding: 0; margin: 0; }
+.feature li, .price li, .compat-includes li { padding: 9px 0 9px 28px; position: relative; border-bottom: 1px dashed rgba(217, 179, 91, 0.14); }
+.feature li::before, .price li::before, .compat-includes li::before { content: '✦'; position: absolute; left: 4px; color: var(--gold); }
 .feature-icon { font-size: 2.2rem; color: var(--gold-2); text-shadow: 0 0 18px rgba(241, 213, 138, 0.6); }
 .steps { list-style: none; padding: 0; margin: 0 auto; max-width: 640px; display: grid; gap: 12px; }
 .step { display: flex; gap: 16px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
@@ -508,3 +508,4 @@ select:focus, textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 4px 
 .period-year small { font-size: 0.68rem; line-height: 1.2; display: block; }
 @media (min-width: 720px) { .compat-fields { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 430px) { .brand span { display: none; } }
+.compat-includes { margin: 14px 0 18px; text-align: left; }

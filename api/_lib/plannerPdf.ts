@@ -7,6 +7,7 @@ import { pdfLang, setPdfLang, t } from './i18n.js';
 import { DARK, GOLD, INK, pageBackground, renderDoc, sealImage } from './pdf.js';
 import { personalMonth } from './plannerAi.js';
 import { guide, priorityDigits, type Recipe } from './plannerGuide.js';
+import { monthArtSvg } from './monthArt.js';
 
 const W = 495; // ширина рабочей области
 const LIGHT = '#a88d5c'; // линии для письма — темнее, чтобы хорошо пропечатывались
@@ -317,8 +318,8 @@ export function buildPlannerDoc(p: Planner): TDocumentDefinitions {
   p.months.forEach((m, i) => {
     const n = personalMonth(p.calc, i);
     c.push(
+      { svg: monthArtSvg(i), width: 595, absolutePosition: { x: 0, y: 0 }, pageBreak: 'before' } as Content,
       {
-        pageBreak: 'before',
         columns: [
           h1(m.month),
           { width: 'auto', stack: [{ text: String(n), font: 'Lora', bold: true, fontSize: 22, color: GOLD, alignment: 'right' }, { text: t('личный месяц'), fontSize: 7, color: GOLD, alignment: 'right' }] },

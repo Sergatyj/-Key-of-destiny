@@ -3,6 +3,7 @@
 import { writeFileSync } from 'node:fs';
 import type { Content } from 'pdfmake/interfaces';
 import { DARK, GOLD as GOLD_C, INK, pageBackground as bgColor, renderDoc, sealImage } from '../api/_lib/pdf.ts';
+import { monthArtSvg } from '../api/_lib/monthArt.ts';
 
 const GOLD_BW = '#333333';
 
@@ -523,9 +524,10 @@ for (let i = 1; i <= 5; i++) {
 c.push(h2('Мои привычки года'), hint('2–3 привычки, которые приближают к цели. Их же отмечайте в трекере каждого месяца.'), lines(3));
 
 // 7–18. Месяцы
-MONTHS.forEach((m) => {
+MONTHS.forEach((m, mi) => {
   c.push(
-    { columns: [h1(m), { width: 'auto', text: String(YEAR), font: 'Lora', bold: true, fontSize: 18, color: GOLD, alignment: 'right', margin: [0, 8, 0, 0] }], pageBreak: 'before' },
+    { svg: monthArtSvg(mi), width: 595, absolutePosition: { x: 0, y: 0 }, pageBreak: 'before' } as Content,
+    { columns: [h1(m), { width: 'auto', text: String(YEAR), font: 'Lora', bold: true, fontSize: 18, color: GOLD, alignment: 'right', margin: [0, 8, 0, 0] }] },
     rule(),
     label('Результат месяца'),
     lines(1),

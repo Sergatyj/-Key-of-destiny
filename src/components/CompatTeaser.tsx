@@ -1,18 +1,17 @@
 import { useState } from 'react';
-import { TONE_TEXT, calcCompat, type CompatCalc, type CompatInput } from '../../shared/compat';
+import type { CompatInput } from '../../shared/compat';
 import { parseDate } from '../../shared/suicai';
 import { COMPAT_PRICE, loadPendingCompat, paymentUrl, savePendingCompat } from '../api';
 import { tr, useLang } from '../lang';
 import CompatFields from './CompatFields';
 import { useReveal } from './useReveal';
 
-/** Блок «Совместимость пары» на главной: бесплатный процент + оплата полного разбора. */
+/** Блок «Совместимость пары» на главной: данные пары + оплата полного разбора (ничего не показываем до оплаты). */
 export default function CompatTeaser() {
   const lang = useLang();
   const [v, setV] = useState<Partial<CompatInput>>(loadPendingCompat);
-  const [calc, setCalc] = useState<CompatCalc | null>(null);
   const [err, setErr] = useState('');
-  useReveal([calc, lang]);
+  useReveal([lang]);
   const set = (k: keyof CompatInput, val: string) => {
     const next = { ...v, [k]: val };
     setV(next);
@@ -20,12 +19,7 @@ export default function CompatTeaser() {
     setErr('');
   };
   const datesOk = parseDate(v.dateA || '') && parseDate(v.dateB || '');
-  const show = () => {
-    if (!datesOk) return setErr(tr(lang, 'Укажите обе даты рождения', 'Вкажіть обидві дати народження'));
-    setCalc(calcCompat({ nameA: v.nameA || '', dateA: v.dateA!, nameB: v.nameB || '', dateB: v.dateB! }));
-  };
   const url = paymentUrl('compat');
-  const TT = TONE_TEXT[lang];
 
   return (
     <section className="section" id="compat">
@@ -43,43 +37,14 @@ export default function CompatTeaser() {
       <div className="card compat-card" data-reveal>
         <CompatFields v={v} set={set} prefix="ct" />
         {err && <p className="error">{err}</p>}
-        <button type="button" className="btn btn-ghost btn-block" onClick={show}>
-          {tr(lang, 'Бесплатно: наш процент совместимости', 'Безкоштовно: наш відсоток сумісності')}
-        </button>
-
-        {calc && (
-          <div className="compat-teaser" data-reveal>
-            <div className="compat-score">
-              <b>{calc.score}%</b>
-              <span>{tr(lang, 'совместимость', 'сумісність')}</span>
-            </div>
-            <div className="compat-badges">
-              <div className={`tone tone-${calc.consciousness}`}>
-                <small>{tr(lang, 'Характеры', 'Характери')}</small>
-                <b>{TT[calc.consciousness].title}</b>
-              </div>
-              <div className={`tone tone-${calc.mission}`}>
-                <small>{tr(lang, 'Жизненные пути', 'Життєві шляхи')}</small>
-                <b>{TT[calc.mission].title}</b>
-              </div>
-            </div>
-            <p className="muted small">{TT[calc.consciousness].short}</p>
-            <div className="compat-years" aria-label={tr(lang, 'Периоды пары', 'Періоди пари')}>
-              {calc.periods.map((p) => (
-                <span key={p.year} className={`tone-dot tone-${p.tone}`} title={TT[p.tone].title}>
-                  {p.year}
-                </span>
-              ))}
-            </div>
-            <p className="small muted">
-              {tr(
-                lang,
-                'В полном разборе: характеры, любовь, общение и конфликты, деньги и быт, семья и дети, советы паре — и подробно, что ждёт вас в каждый из этих 9 лет. PDF для скачивания.',
-                'У повному розборі: характери, кохання, спілкування й конфлікти, гроші та побут, сім\'я і діти, поради парі — і детально, що чекає на вас у кожен із цих 9 років. PDF для завантаження.',
-              )}
-            </p>
-          </div>
-        )}
+        <ul className="compat-includes">
+          {(lang === 'uk'
+            ? ['Відсоток сумісності пари', 'Характери та як ви доповнюєте одне одного', 'Кохання, спілкування й конфлікти', 'Гроші, побут, сім\'я і діти', 'Що чекає на пару в кожен із найближчих 9 років', 'Поради парі · PDF для завантаження']
+            : ['Процент совместимости пары', 'Характеры и как вы дополняете друг друга', 'Любовь, общение и конфликты', 'Деньги, быт, семья и дети', 'Что ждёт пару в каждый из ближайших 9 лет', 'Советы паре · PDF для скачивания']
+          ).map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ul>
 
         <a
           className="btn btn-gold btn-lg btn-block compat-pay"
