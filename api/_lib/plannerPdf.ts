@@ -1,4 +1,4 @@
-// Печатный планер «Маршрут к цели» (A4, пергамент + золото), ~18 страниц.
+// Печатный планер «Маршрут к цели» (A4, пергамент + золото), до 25 страниц.
 import type { Content, TDocumentDefinitions } from 'pdfmake/interfaces';
 import type { Planner } from '../../shared/planner.js';
 import { formatDateRu } from '../../shared/suicai.js';
