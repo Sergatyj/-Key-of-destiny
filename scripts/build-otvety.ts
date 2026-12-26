@@ -545,6 +545,7 @@ const urls = [
   { loc: '/', pr: '1.0' },
   { loc: '/plan', pr: '0.8' },
   { loc: '/otvety', pr: '0.7' },
+  { loc: '/regulamin', pr: '0.3' },
   ...pages.map((p) => ({ loc: `/otvety/${p.slug}`, pr: '0.6' })),
 ];
 writeFileSync(

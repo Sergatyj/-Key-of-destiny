@@ -2,14 +2,14 @@ import { EFFECTIVE, seller, type Prices, type TermsDoc } from './types';
 
 // Regulamin: prawo polskie i unijne (ustawa o świadczeniu usług drogą elektroniczną, ustawa o prawach konsumenta, RODO).
 export function termsPl(p: Prices): TermsDoc {
-  const s = seller();
+  const s = seller('Polska');
   return {
     title: 'Regulamin serwisu „Kod przeznaczenia”',
     lead: `Obowiązuje od ${EFFECTIVE}. Regulamin jest udostępniany bezpłatnie przed zawarciem umowy. Można go w każdej chwili zapisać lub wydrukować.`,
     sections: [
       { title: 'Sprzedawca i kontakt', items: [
         `Sprzedawcą i usługodawcą jest: ${s.name}, adres: ${s.address}${s.taxId ? `, ${s.taxId}` : ''} (dalej: „Sprzedawca”).`,
-        `Kontakt, reklamacje i odstąpienie od umowy: ${s.email}.`,
+        `Kontakt, reklamacje i odstąpienie od umowy: ${s.contact}.`,
         'Regulamin jest regulaminem w rozumieniu art. 8 ustawy z 18 lipca 2002 r. o świadczeniu usług drogą elektroniczną.',
       ] },
       { title: 'Co oferuje serwis', items: [
@@ -35,7 +35,7 @@ export function termsPl(p: Prices): TermsDoc {
         'Jeżeli dokument nie powstał z przyczyn technicznych, prosimy o kontakt: dostarczymy go albo zwrócimy pieniądze.',
       ] },
       { title: 'Prawo odstąpienia od umowy', items: [
-        'Konsument może odstąpić od umowy bez podania przyczyny w ciągu 14 dni od jej zawarcia. Wystarczy wysłać oświadczenie na adres e-mail Sprzedawcy przed upływem tego terminu, na przykład według wzoru na końcu regulaminu.',
+        'Konsument może odstąpić od umowy bez podania przyczyny w ciągu 14 dni od jej zawarcia. Wystarczy wysłać oświadczenie na adres Sprzedawcy podany w pkt 1.2 przed upływem tego terminu, na przykład według wzoru na końcu regulaminu.',
         'Potwierdzimy otrzymanie oświadczenia i zwrócimy wszystkie otrzymane płatności niezwłocznie, nie później niż w ciągu 14 dni, tym samym sposobem płatności, chyba że konsument zgodzi się na inny. Zwrot nic nie kosztuje.',
         'Prawo to wygasa po dostarczeniu dokumentu tylko wtedy, gdy przed rozpoczęciem jego tworzenia konsument wyraźnie zgodził się na natychmiastowe wykonanie, został poinformowany o utracie prawa odstąpienia, przyjął to do wiadomości i otrzymał wymagane prawem potwierdzenie (art. 38 ust. 1 pkt 1 i 13 ustawy o prawach konsumenta).',
         'Jeżeli którykolwiek z tych warunków nie został spełniony, prawo odstąpienia przysługuje także po otrzymaniu dokumentu.',
@@ -44,11 +44,11 @@ export function termsPl(p: Prices): TermsDoc {
       { title: 'Zgodność z umową i reklamacje', items: [
         'Sprzedawca odpowiada za zgodność treści cyfrowej z umową na zasadach określonych w rozdziale 5b ustawy o prawach konsumenta.',
         'Jeżeli dokument jest niezgodny z umową, na przykład niepełny, w innym języku lub oparty na innej dacie niż podana, można żądać doprowadzenia go do zgodności, a w przypadkach przewidzianych ustawą — obniżenia ceny lub odstąpienia od umowy.',
-        'Reklamację można wysłać na adres e-mail Sprzedawcy. Prosimy podać e-mail użyty przy płatności, opis problemu i oczekiwane rozwiązanie.',
+        'Reklamację można wysłać na adres podany w pkt 1.2. Prosimy podać e-mail użyty przy płatności, opis problemu i oczekiwane rozwiązanie.',
         'Odpowiadamy w ciągu 14 dni od otrzymania reklamacji. Brak odpowiedzi w tym terminie oznacza uznanie reklamacji konsumenta.',
       ] },
       { title: 'Dane osobowe (RODO)', items: [
-        'Administratorem danych jest Sprzedawca. Kontakt w sprawach danych — pod adresem e-mail podanym w regulaminie.',
+        'Administratorem danych jest Sprzedawca. Kontakt w sprawach danych — pod adresem podanym w pkt 1.2.',
         'Przetwarzamy: imię, datę urodzenia, cel i odpowiedzi podane w formularzu, a w analizie dopasowania także imię i datę urodzenia drugiej osoby; ponadto dane płatności (e-mail, kwota, status, identyfikator), oznaczenie źródła wejścia na stronę oraz dane techniczne.',
         'Cele i podstawy: wykonanie umowy (art. 6 ust. 1 lit. b RODO); obowiązki podatkowe i rachunkowe (lit. c); bezpieczeństwo, statystyka odwiedzin, obsługa roszczeń oraz przygotowanie dokumentu z danymi osoby trzeciej na zlecenie kupującego (lit. f — prawnie uzasadniony interes).',
         'Odbiorcy: Stripe (płatności), Vercel (hosting i statystyka odwiedzin bez plików cookie), Anthropic (model AI, który tworzy tekst), Google (czcionki; otrzymuje adres IP) oraz podmioty uprawnione z mocy prawa.',
@@ -78,7 +78,7 @@ export function termsPl(p: Prices): TermsDoc {
     form: {
       title: 'Wzór odstąpienia od umowy',
       hint: 'Formularz można wypełnić i odesłać tylko w przypadku chęci odstąpienia od umowy. Jego użycie nie jest obowiązkowe.',
-      lines: [`Adresat: ${s.name}, ${s.address}, ${s.email}`, 'Niniejszym informuję o moim odstąpieniu od umowy o dostarczenie: … (nazwa dokumentu)', 'Data zawarcia umowy: …', 'Imię i nazwisko konsumenta: …', 'Adres konsumenta: …', 'E-mail użyty przy płatności: …', 'Data: …', 'Podpis (tylko w wersji papierowej): …'],
+      lines: [`Adresat: ${s.form}`, 'Niniejszym informuję o moim odstąpieniu od umowy o dostarczenie: … (nazwa dokumentu)', 'Data zawarcia umowy: …', 'Imię i nazwisko konsumenta: …', 'Adres konsumenta: …', 'E-mail użyty przy płatności: …', 'Data: …', 'Podpis (tylko w wersji papierowej): …'],
     },
     print: 'Zapisz lub wydrukuj',
     back: 'Wróć na stronę główną',
