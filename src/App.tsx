@@ -7,6 +7,7 @@ import Plan from './pages/Plan';
 import PlanPl from './pages/PlanPl';
 import PlanUk from './pages/PlanUk';
 import Success from './pages/Success';
+import Terms from './pages/Terms';
 
 export default function App() {
   const lang = useLang();
@@ -16,8 +17,8 @@ export default function App() {
       <MatrixRain />
       <div className="vignette" aria-hidden />
       <ScrollProgress />
-      {path !== '/success' && path !== '/plan' ? null : <LangSwitch />}
-      {path === '/success' ? <Success /> : path === '/plan' ? lang === 'pl' ? <PlanPl key="pl" /> : lang === 'uk' ? <PlanUk key="uk" /> : <Plan key="ru" /> : <Landing />}
+      {path !== '/success' && path !== '/plan' && path !== '/regulamin' ? null : <LangSwitch />}
+      {path === '/regulamin' ? <Terms /> : path === '/success' ? <Success /> : path === '/plan' ? lang === 'pl' ? <PlanPl key="pl" /> : lang === 'uk' ? <PlanUk key="uk" /> : <Plan key="ru" /> : <Landing />}
     </>
   );
 }

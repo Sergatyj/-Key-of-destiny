@@ -1,3 +1,4 @@
+import TermsLink from '../components/TermsLink';
 import { useEffect, useMemo, useState } from 'react';
 import { defaultTargetYear, parseDate } from '../../shared/suicai';
 import { tr, useLang } from '../lang';
@@ -275,6 +276,7 @@ export default function Landing() {
         <p className="small muted">
           {tr(lang, 'Сервис носит информационно-развлекательный характер и не заменяет консультацию специалиста.', 'Сервіс має інформаційно-розважальний характер і не замінює консультацію фахівця.', 'Serwis ma charakter informacyjno-rozrywkowy i nie zastępuje konsultacji ze specjalistą.')}
         </p>
+        <TermsLink />
       </footer>
 
       <div className={`sticky-cta no-print ${parallax > 520 && !nearPrice ? 'show' : ''}`}>

@@ -1,3 +1,4 @@
+import TermsLink from '../components/TermsLink';
 import { useEffect, useState } from 'react';
 import { defaultTargetYear } from '../../shared/suicai';
 import { PLANNER_PRICE, paymentUrl } from '../api';
@@ -256,6 +257,7 @@ export default function PlanUk() {
           <b>P.P.S.</b> Хочете спершу дізнатися свій код долі? <a href="/">Візьміть 2 повні розбори</a> — для себе й для дитини.
         </p>
         <p className="disclaimer">Сервіс має інформаційно-розважальний характер і не гарантує досягнення цілей. Результат залежить від ваших дій.</p>
+        <TermsLink />
       </article>
 
       <div className={`sticky-cta no-print ${sticky ? 'show' : ''}`}>

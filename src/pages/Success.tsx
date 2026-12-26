@@ -1,3 +1,4 @@
+import TermsLink from '../components/TermsLink';
 import { useEffect, useState } from 'react';
 import type { PlannerInput } from '../../shared/planner';
 import { formatDateRu, parseDate, type ReportKind } from '../../shared/suicai';
@@ -410,6 +411,7 @@ export default function Success() {
           <SavedList />
         </>
       )}
+      <TermsLink />
     </main>
   );
 }

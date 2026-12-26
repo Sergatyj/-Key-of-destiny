@@ -1,3 +1,4 @@
+import TermsLink from '../components/TermsLink';
 import { useEffect, useState } from 'react';
 import { defaultTargetYear } from '../../shared/suicai';
 import { PLANNER_PRICE, paymentUrl } from '../api';
@@ -256,6 +257,7 @@ export default function PlanPl() {
           <b>P.P.S.</b> Chcesz najpierw poznać swój kod przeznaczenia? <a href="/">Zamów 2 pełne analizy</a> — dla siebie i dla dziecka.
         </p>
         <p className="disclaimer">Serwis ma charakter informacyjno-rozrywkowy i nie gwarantuje osiągnięcia celów. Rezultat zależy od Twoich działań.</p>
+        <TermsLink />
       </article>
 
       <div className={`sticky-cta no-print ${sticky ? 'show' : ''}`}>
