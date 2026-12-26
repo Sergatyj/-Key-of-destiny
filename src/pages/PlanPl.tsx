@@ -152,7 +152,7 @@ export default function PlanPl() {
           października? A do końca września?”
         </p>
         <p data-reveal>
-          To się nazywa planowanie wsteczne. W badaniu Park, Lu i Hedgcocka (czasopismo Psychological Science, 2017) osoby, które planowały złożony cel od mety
+          To się nazywa planowanie wsteczne. W badaniach osoby, które planowały złożony cel od mety
           do startu, miały większą motywację, słabiej odczuwały presję czasu i osiągały lepsze wyniki niż te, które planowały od dnia dzisiejszego naprzód.
         </p>
         <p data-reveal>Oto jak to wygląda na prostym przykładzie:</p>
@@ -178,7 +178,7 @@ export default function PlanPl() {
           <p className="muted small">Widzisz? Ogromny cel zamienił się w jasny krok na ten tydzień.</p>
         </div>
         <p data-reveal>
-          Dodaj do tego drugą sprawdzoną technikę — <b>plany „jeśli… to…”</b> (metoda WOOP Gabriele Oettingen). Zapisujesz z wyprzedzeniem: „Jeśli opuszczę tydzień, to w
+          Dodaj do tego drugą sprawdzoną technikę — <b>plany „jeśli… to…”</b>. Zapisujesz z wyprzedzeniem: „Jeśli opuszczę tydzień, to w
           niedzielę siadam na 20 minut i wybieram trzy kroki”. Sztorm przestaje być katastrofą. Staje się punktem w planie.
         </p>
 
