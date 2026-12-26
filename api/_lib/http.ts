@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { errorText } from './errors.js';
 import { HttpError } from './stripe.js';
 
 type Handler = (req: VercelRequest, res: VercelResponse) => Promise<unknown>;
@@ -43,6 +44,7 @@ function sameOrigin(req: VercelRequest): boolean {
 /** Общая обёртка: метод, origin, лимит частоты, JSON-ошибки без утечки внутренних деталей. */
 export function route(method: 'GET' | 'POST', fn: Handler, rl: Options = { limit: 30, windowMs: 60_000 }) {
   return async (req: VercelRequest, res: VercelResponse) => {
+    const msg = (s: string) => errorText(s, req.headers['x-lang']);
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     if (req.method !== method) {
@@ -50,13 +52,13 @@ export function route(method: 'GET' | 'POST', fn: Handler, rl: Options = { limit
       return res.status(405).json({ error: 'Метод не поддерживается' });
     }
     if (method === 'POST') {
-      if (!sameOrigin(req)) return res.status(403).json({ error: 'Запрос отклонён' });
+      if (!sameOrigin(req)) return res.status(403).json({ error: msg('Запрос отклонён') });
       if (!String(req.headers['content-type'] || '').includes('application/json')) return res.status(415).json({ error: 'Нужен JSON' });
     }
     const path = String(req.url || '').split('?')[0];
     if (rateLimited(`${path}:${clientIp(req)}`, rl)) {
       res.setHeader('Retry-After', String(Math.ceil(rl.windowMs / 1000)));
-      return res.status(429).json({ error: 'Слишком много запросов. Подождите минуту.' });
+      return res.status(429).json({ error: msg('Слишком много запросов. Подождите минуту.') });
     }
     try {
       await fn(req, res);
@@ -64,7 +66,7 @@ export function route(method: 'GET' | 'POST', fn: Handler, rl: Options = { limit
       const known = e instanceof HttpError;
       const status = known ? e.status : 500;
       if (!known) console.error(e);
-      if (!res.headersSent) res.status(status).json({ error: known ? e.message : 'Внутренняя ошибка. Попробуйте ещё раз.' });
+      if (!res.headersSent) res.status(status).json({ error: msg(known ? e.message : 'Внутренняя ошибка. Попробуйте ещё раз.') });
     }
   };
 }

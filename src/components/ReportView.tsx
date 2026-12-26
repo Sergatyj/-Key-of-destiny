@@ -16,9 +16,9 @@ export default function ReportView({ saved }: { saved: SavedReport }) {
     <article className="report" id="report">
       <header className="report-head" data-reveal>
         <Seal size="sm" />
-        <p className="eyebrow">{r.kind === 'child' ? tr(lang, 'Разбор для ребёнка', 'Розбір для дитини') : tr(lang, 'Персональный разбор', 'Персональний розбір')} · Сюцай</p>
+        <p className="eyebrow">{r.kind === 'child' ? tr(lang, 'Разбор для ребёнка', 'Розбір для дитини', 'Analiza dla dziecka') : tr(lang, 'Персональный разбор', 'Персональний розбір', 'Analiza osobista')} · {tr(lang, 'Сюцай', 'Сюцай', 'Syucai')}</p>
         <h1 className="report-title">{r.title}</h1>
-        <p className="muted">{tr(lang, 'Дата рождения', 'Дата народження')}: {formatDateRu(r.calc.birthDate)}</p>
+        <p className="muted">{tr(lang, 'Дата рождения', 'Дата народження', 'Data urodzenia')}: {formatDateRu(r.calc.birthDate)}</p>
       </header>
 
       <div data-reveal>
@@ -27,7 +27,7 @@ export default function ReportView({ saved }: { saved: SavedReport }) {
 
       <section className="card" data-reveal>
         <p className="lead">{r.intro}</p>
-        <h3 className="card-title">{tr(lang, 'Матрица даты', 'Матриця дати')}</h3>
+        <h3 className="card-title">{tr(lang, 'Матрица даты', 'Матриця дати', 'Matryca daty')}</h3>
         <MatrixGrid calc={r.calc} />
       </section>
 
@@ -53,12 +53,12 @@ export default function ReportView({ saved }: { saved: SavedReport }) {
       ))}
 
       <blockquote className="affirmation" data-reveal>
-        «{r.affirmation}»
+        {r.lang === 'pl' ? `„${r.affirmation}”` : `«${r.affirmation}»`}
       </blockquote>
 
       <DocActions token={token} fileName={pdfName(r)} text={() => reportToText(r)} />
 
-      <p className="disclaimer">{tr(lang, 'Разбор носит информационно-развлекательный характер и не заменяет консультацию специалиста.', 'Розбір має інформаційно-розважальний характер і не замінює консультацію фахівця.')}</p>
+      <p className="disclaimer">{tr(lang, 'Разбор носит информационно-развлекательный характер и не заменяет консультацию специалиста.', 'Розбір має інформаційно-розважальний характер і не замінює консультацію фахівця.', 'Analiza ma charakter informacyjno-rozrywkowy i nie zastępuje konsultacji ze specjalistą.')}</p>
 
     </article>
   );

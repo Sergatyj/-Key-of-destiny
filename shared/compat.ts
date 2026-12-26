@@ -51,6 +51,13 @@ export const TONE_TEXT: Record<Lang, Record<PairTone, { title: string; short: st
     work: { title: 'Робочий союз', short: 'Стосунки будуються на домовленостях і повазі до відмінностей.' },
     tension: { title: 'Зона росту', short: 'Енергії різні й можуть конфліктувати — союз потребує усвідомленості, але багато чого вчить.' },
   },
+  pl: {
+    harmony: { title: 'Harmonia', short: 'Wasze energie naturalnie się wspierają.' },
+    mirror: { title: 'Lustro', short: 'Jesteście bardzo podobni: łatwo się rozumiecie, ale wzmacniacie też wspólne słabości.' },
+    good: { title: 'Dobry związek', short: 'Jedno z Was inspiruje drugie — związek się umacnia, gdy odpowiadacie wzajemnością.' },
+    work: { title: 'Związek do wypracowania', short: 'Relacja opiera się na ustaleniach i szacunku dla różnic.' },
+    tension: { title: 'Obszar rozwoju', short: 'Energie są różne i mogą się ścierać — związek wymaga świadomości, ale wiele uczy.' },
+  },
 };
 
 export interface CompatInput {
@@ -153,9 +160,9 @@ export interface Compat {
 }
 
 export function compatToText(c: Compat): string {
-  const T = (ru: string, uk: string) => (c.lang === 'uk' ? uk : ru);
+  const T = (ru: string, uk: string, pl: string) => (c.lang === 'uk' ? uk : c.lang === 'pl' ? pl : ru);
   const L: string[] = [];
-  L.push(c.title.toUpperCase(), `${c.input.nameA} + ${c.input.nameB}`, `${T('Совместимость', 'Сумісність')}: ${c.calc.score}%`, '');
+  L.push(c.title.toUpperCase(), `${c.input.nameA} + ${c.input.nameB}`, `${T('Совместимость', 'Сумісність', 'Dopasowanie')}: ${c.calc.score}%`, '');
   L.push(c.intro, '');
   for (const s of c.sections) {
     L.push(`◆ ${s.title}`);
@@ -163,10 +170,10 @@ export function compatToText(c: Compat): string {
     s.bullets?.forEach((b) => L.push(`  • ${b}`));
     L.push('');
   }
-  L.push(`◆ ${T(`${c.calc.targetYear} по сезонам`, `${c.calc.targetYear} за сезонами`)}`);
+  L.push(`◆ ${T(`${c.calc.targetYear} по сезонам`, `${c.calc.targetYear} за сезонами`, `Rok ${c.calc.targetYear} według pór roku`)}`);
   c.seasons.forEach((s) => L.push(`${s.season}: ${s.text}`));
-  L.push('', `◆ ${T('Периоды вашей пары', 'Періоди вашої пари')}`);
-  c.periods.forEach((p) => L.push(`${p.year} — ${p.title}. ${p.text} ${T('Совет', 'Порада')}: ${p.advice}`));
-  L.push('', `«${c.affirmation}»`, '', T('Код судьбы · Совместимость', 'Код долі · Сумісність'));
+  L.push('', `◆ ${T('Периоды вашей пары', 'Періоди вашої пари', 'Okresy Waszego związku')}`);
+  c.periods.forEach((p) => L.push(`${p.year} — ${p.title}. ${p.text} ${T('Совет', 'Порада', 'Rada')}: ${p.advice}`));
+  L.push('', c.lang === 'pl' ? `„${c.affirmation}”` : `«${c.affirmation}»`, '', T('Код судьбы · Совместимость', 'Код долі · Сумісність', 'Kod przeznaczenia · Dopasowanie'));
   return L.join('\n');
 }

@@ -4,6 +4,7 @@ import type { Lang } from '../shared/lang';
 
 import type { Planner, PlannerInput } from '../shared/planner';
 import { withAttribution } from './attribution';
+import { getLang, tr } from './lang';
 import type { Compat, CompatInput } from '../shared/compat';
 
 export type Product = 'reports' | 'planner' | 'compat';
@@ -15,9 +16,9 @@ export const PRICE_LABEL: string = import.meta.env.VITE_PRICE_LABEL || '5 €';
 export const PLANNER_PRICE: string = import.meta.env.VITE_PLANNER_PRICE_LABEL || '9,90 €';
 
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init);
+  const res = await fetch(url, { ...init, headers: { ...init?.headers, 'X-Lang': getLang() } });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `Ошибка ${res.status}`);
+  if (!res.ok) throw new Error(data.error || `${tr(getLang(), 'Ошибка', 'Помилка', 'Błąd')} ${res.status}`);
   return data as T;
 }
 
@@ -56,12 +57,12 @@ export async function downloadPdf(token: string, fileName: string) {
   // fileName — латиница (см. pdfFileName), иначе часть браузеров переименует файл в «download»
   const res = await fetch('/api/pdf', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-Lang': getLang() },
     body: JSON.stringify({ token }),
   });
   if (!res.ok) {
     const d = await res.json().catch(() => ({}));
-    throw new Error(d.error || 'Не удалось создать PDF');
+    throw new Error(d.error || tr(getLang(), 'Не удалось создать PDF', 'Не вдалося створити PDF', 'Nie udało się utworzyć pliku PDF'));
   }
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);

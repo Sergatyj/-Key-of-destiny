@@ -63,7 +63,7 @@ ${years}
 - periods — ровно 9, по одному на каждый год из списка (year = этот год): title — 2–5 слов (например «Год сближения»), text — 2–3 предложения: что ждёт пару, где гармония, а где напряжение; advice — один практичный совет.
 - affirmation — одна фраза для пары.
 - Пиши без Markdown и эмодзи.
-- ЯЗЫК ОТВЕТА: ${lang === 'uk' ? 'весь текст — на УКРАИНСКОМ языке (литературный украинский без суржика, обращение на «ви»). Исходные данные выше на русском — переведи смысл.' : 'русский.'}`;
+- ЯЗЫК ОТВЕТА: ${lang === 'pl' ? 'весь текст — на ПОЛЬСКОМ языке: живой, литературный, без кириллицы и калек с русского. Обращение на «ты» (Ty, Ciebie, Twój), к паре — на «Wy» (Wy, Was, Wasz), без форм, зависящих от рода: не «zrobiłeś/zrobiłaś», а настоящее время и безличные обороты. Кавычки — „…”. Термины: Syucai, liczba świadomości, liczba misji, rok osobisty, matryca, linia milionera, wynik miesiąca. Исходные данные выше на русском — передай смысл.' : lang === 'uk' ? 'весь текст — на УКРАИНСКОМ языке (литературный украинский без суржика, обращение на «ви»). Исходные данные выше на русском — переведи смысл.' : 'русский.'}`;
 }
 
 const clip = (s: string, n: number) => s.replace(/[*#`<>]/g, '').trim().slice(0, n);
@@ -95,25 +95,26 @@ export async function generateAiCompat(inp: CompatInput, k: CompatCalc, lang: La
 
 /** Базовый разбор по таблицам, если ИИ недоступен. */
 export function baseCompat(inp: CompatInput, k: CompatCalc, lang: Lang): CompatBody {
-  const L = (ru: string, uk: string) => (lang === 'uk' ? uk : ru);
+  const L = (ru: string, uk: string, pl: string) => (lang === 'uk' ? uk : lang === 'pl' ? pl : ru);
+  const q = (s: string) => (lang === 'pl' ? `„${s}”` : `«${s}»`);
   const T = tables(lang);
   const TT = TONE_TEXT[lang];
   const ca = T.CONSCIOUSNESS[k.a.consciousness];
   const cb = T.CONSCIOUSNESS[k.b.consciousness];
   const dn = (ds: number[]) => ds.map((d) => `${d} — ${T.DIGIT[d].name}`).join(', ');
   return {
-    title: L(`Совместимость: ${inp.nameA} и ${inp.nameB}`, `Сумісність: ${inp.nameA} і ${inp.nameB}`),
+    title: L(`Совместимость: ${inp.nameA} и ${inp.nameB}`, `Сумісність: ${inp.nameA} і ${inp.nameB}`, `Dopasowanie: ${inp.nameA} i ${inp.nameB}`),
     intro: L(
       `Совместимость вашей пары по методике Сюцай — ${k.score}%. Характеры: «${TT[k.consciousness].title}», жизненные пути: «${TT[k.mission].title}».`,
-      `Сумісність вашої пари за методикою Сюцай — ${k.score}%. Характери: «${TT[k.consciousness].title}», життєві шляхи: «${TT[k.mission].title}».`,
+      `Сумісність вашої пари за методикою Сюцай — ${k.score}%. Характери: «${TT[k.consciousness].title}», життєві шляхи: «${TT[k.mission].title}».`, `Dopasowanie Waszej pary według metody Syucai — ${k.score}%. Charaktery: „${TT[k.consciousness].title}”, drogi życiowe: „${TT[k.mission].title}”.`,
     ),
     sections: [
       {
-        title: L('Ваши характеры', 'Ваші характери'),
-        paragraphs: [`${inp.nameA} — «${ca.title}»: ${ca.short}`, `${inp.nameB} — «${cb.title}»: ${cb.short}`, `${TT[k.consciousness].title}: ${TT[k.consciousness].short}`],
+        title: L('Ваши характеры', 'Ваші характери', 'Wasze charaktery'),
+        paragraphs: [`${inp.nameA} — ${q(ca.title)}: ${ca.short}`, `${inp.nameB} — ${q(cb.title)}: ${cb.short}`, `${TT[k.consciousness].title}: ${TT[k.consciousness].short}`],
       },
       {
-        title: L('Жизненные пути', 'Життєві шляхи'),
+        title: L('Жизненные пути', 'Життєві шляхи', 'Drogi życiowe'),
         paragraphs: [
           `${inp.nameA}: ${T.MISSION[k.a.mission].text}`,
           `${inp.nameB}: ${T.MISSION[k.b.mission].text}`,
@@ -121,36 +122,36 @@ export function baseCompat(inp: CompatInput, k: CompatCalc, lang: Lang): CompatB
         ],
       },
       {
-        title: L('Как вы дополняете друг друга', 'Як ви доповнюєте одне одного'),
+        title: L('Как вы дополняете друг друга', 'Як ви доповнюєте одне одного', 'Jak się uzupełniacie'),
         paragraphs: [
-          k.aGivesB.length ? L(`${inp.nameA} приносит в пару: ${dn(k.aGivesB)}.`, `${inp.nameA} приносить у пару: ${dn(k.aGivesB)}.`) : L(`${inp.nameA} и ${inp.nameB} похожи по матрице.`, `${inp.nameA} і ${inp.nameB} схожі за матрицею.`),
-          k.bGivesA.length ? L(`${inp.nameB} приносит в пару: ${dn(k.bGivesA)}.`, `${inp.nameB} приносить у пару: ${dn(k.bGivesA)}.`) : '',
+          k.aGivesB.length ? L(`${inp.nameA} приносит в пару: ${dn(k.aGivesB)}.`, `${inp.nameA} приносить у пару: ${dn(k.aGivesB)}.`, `${inp.nameA} wnosi do związku: ${dn(k.aGivesB)}.`) : L(`${inp.nameA} и ${inp.nameB} похожи по матрице.`, `${inp.nameA} і ${inp.nameB} схожі за матрицею.`, `${inp.nameA} i ${inp.nameB} mają podobne matryce.`),
+          k.bGivesA.length ? L(`${inp.nameB} приносит в пару: ${dn(k.bGivesA)}.`, `${inp.nameB} приносить у пару: ${dn(k.bGivesA)}.`, `${inp.nameB} wnosi do związku: ${dn(k.bGivesA)}.`) : '',
         ].filter(Boolean),
       },
       {
-        title: L('Как усилить союз', 'Як посилити союз'),
-        paragraphs: [L('Пять простых правил для вашей пары:', "П'ять простих правил для вашої пари:")],
+        title: L('Как усилить союз', 'Як посилити союз', 'Jak wzmocnić związek'),
+        paragraphs: [L('Пять простых правил для вашей пары:', "П'ять простих правил для вашої пари:", 'Pięć prostych zasad dla Waszej pary:')],
         bullets: L(
           'Раз в неделю — вечер только для двоих|Говорите о чувствах, а не о претензиях|Ставьте общие цели на год|Уважайте разный темп друг друга|Благодарите партнёра каждый день',
-          'Раз на тиждень — вечір тільки для двох|Говоріть про почуття, а не про претензії|Ставте спільні цілі на рік|Поважайте різний темп одне одного|Дякуйте партнерові щодня',
+          'Раз на тиждень — вечір тільки для двох|Говоріть про почуття, а не про претензії|Ставте спільні цілі на рік|Поважайте різний темп одне одного|Дякуйте партнерові щодня', 'Raz w tygodniu — wieczór tylko dla dwojga|Mówcie o uczuciach, a nie o pretensjach|Wyznaczajcie wspólne cele na rok|Szanujcie różne tempo każdego z Was|Codziennie sobie dziękujcie',
         ).split('|'),
       },
     ],
-    seasons: (lang === 'uk' ? ['Зима', 'Весна', 'Літо', 'Осінь'] : ['Зима', 'Весна', 'Лето', 'Осень']).map((season, i) => ({
+    seasons: (lang === 'pl' ? ['Zima', 'Wiosna', 'Lato', 'Jesień'] : lang === 'uk' ? ['Зима', 'Весна', 'Літо', 'Осінь'] : ['Зима', 'Весна', 'Лето', 'Осень']).map((season, i) => ({
       season,
       text: [
-        L('Время спокойно обсудить планы пары на год.', 'Час спокійно обговорити плани пари на рік.'),
-        L('Хороший период для новых общих начинаний.', 'Добрий період для нових спільних починань.'),
-        L('Больше времени вместе: поездки, отдых, общие впечатления.', 'Більше часу разом: подорожі, відпочинок, спільні враження.'),
-        L('Подведите итоги и поблагодарите друг друга за год.', 'Підбийте підсумки й подякуйте одне одному за рік.'),
+        L('Время спокойно обсудить планы пары на год.', 'Час спокійно обговорити плани пари на рік.', 'Czas na spokojną rozmowę o wspólnych planach na rok.'),
+        L('Хороший период для новых общих начинаний.', 'Добрий період для нових спільних починань.', 'Dobry okres na nowe wspólne przedsięwzięcia.'),
+        L('Больше времени вместе: поездки, отдых, общие впечатления.', 'Більше часу разом: подорожі, відпочинок, спільні враження.', 'Więcej czasu razem: podróże, odpoczynek, wspólne wrażenia.'),
+        L('Подведите итоги и поблагодарите друг друга за год.', 'Підбийте підсумки й подякуйте одне одному за рік.', 'Podsumujcie rok i podziękujcie sobie nawzajem.'),
       ][i],
     })),
     periods: k.periods.map((p) => ({
       year: p.year,
       title: `${TT[p.tone].title} · ${T.PERSONAL_YEAR[p.coupleYear].title}`,
       text: `${T.PERSONAL_YEAR[p.coupleYear].text} ${TT[p.tone].short}`,
-      advice: `${L('Фокус года', 'Фокус року')}: ${T.PERSONAL_YEAR[p.coupleYear].focus.join(', ')}.`,
+      advice: `${L('Фокус года', 'Фокус року', 'Fokus roku')}: ${T.PERSONAL_YEAR[p.coupleYear].focus.join(', ')}.`,
     })),
-    affirmation: L('Мы выбираем друг друга каждый день.', 'Ми обираємо одне одного щодня.'),
+    affirmation: L('Мы выбираем друг друга каждый день.', 'Ми обираємо одне одного щодня.', 'Wybieramy siebie każdego dnia.'),
   };
 }

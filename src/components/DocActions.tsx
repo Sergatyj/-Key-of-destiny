@@ -36,7 +36,7 @@ export default function DocActions(props: { token: string; fileName: string; tex
     setBusy('pdf');
     try {
       await downloadPdf(props.token, props.fileName);
-      flash(tr(lang, 'PDF сохранён', 'PDF збережено'));
+      flash(tr(lang, 'PDF сохранён', 'PDF збережено', 'PDF zapisany'));
     } catch (e: any) {
       flash(e.message);
     } finally {
@@ -48,13 +48,13 @@ export default function DocActions(props: { token: string; fileName: string; tex
     <>
       <div className="actions no-print" data-reveal>
         <button className="btn btn-gold" onClick={onPdf} disabled={busy !== ''}>
-          {busy === 'pdf' ? tr(lang, 'Готовим PDF…', 'Готуємо PDF…') : props.pdfLabel || tr(lang, '⬇ Скачать PDF', '⬇ Завантажити PDF')}
+          {busy === 'pdf' ? tr(lang, 'Готовим PDF…', 'Готуємо PDF…', 'Przygotowujemy PDF…') : props.pdfLabel || tr(lang, '⬇ Скачать PDF', '⬇ Завантажити PDF', '⬇ Pobierz PDF')}
         </button>
-        <button className="btn btn-ghost" onClick={async () => flash((await copyText(props.text())) ? tr(lang, 'Текст скопирован', 'Текст скопійовано') : tr(lang, 'Не удалось скопировать', 'Не вдалося скопіювати'))}>
-          ⧉ {tr(lang, 'Скопировать текст', 'Скопіювати текст')}
+        <button className="btn btn-ghost" onClick={async () => flash((await copyText(props.text())) ? tr(lang, 'Текст скопирован', 'Текст скопійовано', 'Tekst skopiowany') : tr(lang, 'Не удалось скопировать', 'Не вдалося скопіювати', 'Nie udało się skopiować'))}>
+          ⧉ {tr(lang, 'Скопировать текст', 'Скопіювати текст', 'Skopiuj tekst')}
         </button>
         <button className="btn btn-ghost" onClick={() => window.print()}>
-          ⎙ {tr(lang, 'Распечатать', 'Роздрукувати')}
+          ⎙ {tr(lang, 'Распечатать', 'Роздрукувати', 'Drukuj')}
         </button>
       </div>
 

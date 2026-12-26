@@ -70,10 +70,82 @@ const UK: Record<string, string> = {
   'Моя цель на': 'Моя мета на',
 };
 
+const PL: Record<string, string> = {
+  'КОД СУДЬБЫ': 'KOD PRZEZNACZENIA',
+  'Код судьбы': 'Kod przeznaczenia',
+  'Разбор для ребёнка': 'Analiza dla dziecka',
+  'Персональный разбор': 'Analiza osobista',
+  'Число сознания': 'Liczba świadomości',
+  'Число миссии': 'Liczba misji',
+  'Матрица даты': 'Matryca daty',
+  'В матрице есть все цифры от 1 до 9': 'W matrycy są wszystkie cyfry od 1 do 9',
+  'Разбор носит информационно-развлекательный характер и не заменяет консультацию специалиста.': 'Analiza ma charakter informacyjno-rozrywkowy i nie zastępuje konsultacji ze specjalistą.',
+  'Разбор по методике Сюцай': 'Analiza metodą Syucai',
+  'Привычка': 'Nawyk',
+  '«Капитан без проложенного курса никогда не приходит в свою гавань».': '„Kapitan bez wyznaczonego kursu nigdy nie dopływa do swojego portu”.',
+  'Пункт назначения': 'Punkt docelowy',
+  'Метод: обратное планирование. Мы начали с результата 31 декабря и шли назад — к сегодняшнему дню. Так становится видно каждый шаг и каждое препятствие на пути.':
+    'Metoda: planowanie wsteczne. Zaczęliśmy od rezultatu na 31 grudnia i szliśmy wstecz — do dnia dzisiejszego. Dzięki temu widać każdy krok i każdą przeszkodę na drodze.',
+  'Моя цель (SMART)': 'Mój cel (SMART)',
+  'Зачем мне это': 'Po co mi to',
+  'Кем я становлюсь': 'Kim się staję',
+  'Мои лучшие месяцы для рывка': 'Moje najlepsze miesiące na zryw',
+  'Обязательство': 'Zobowiązanie',
+  'Я, ____________________________, беру на себя обязательство идти по этому маршруту каждую неделю, даже когда трудно.':
+    'Ja, ____________________________, zobowiązuję się podążać tą trasą w każdym tygodniu, nawet gdy jest trudno.',
+  'Подпись: ______________________': 'Podpis: ______________________',
+  'Карта маршрута': 'Mapa trasy',
+  'Четыре квартала и двенадцать результатов месяцев. Отмечайте галочкой каждый достигнутый результат.': 'Cztery kwartały i dwanaście wyników miesięcy. Odhaczaj każdy osiągnięty wynik.',
+  'Шторма на пути': 'Sztormy po drodze',
+  'Метод WOOP: заранее назвать препятствие и решить, что вы сделаете, когда оно появится. Так срыв превращается в план.':
+    'Metoda WOOP: z góry nazwać przeszkodę i zdecydować, co zrobisz, gdy się pojawi. Tak potknięcie zamienia się w plan.',
+  'Еженедельный ритуал капитана · 20 минут': 'Cotygodniowy rytuał kapitana · 20 minut',
+  'Как заполнять планер': 'Jak wypełniać planer',
+  'Мои задачи по неделям — пример': 'Moje zadania na tygodnie — przykład',
+  'Трекер привычек — пример': 'Tracker nawyków — przykład',
+  'Итоги месяца — пример': 'Podsumowanie miesiąca — przykład',
+  'Что получилось:': 'Co się udało:',
+  'Что мешало и что я изменю:': 'Co przeszkadzało i co zmienię:',
+  'Прогресс к цели: ': 'Postęp w drodze do celu: ',
+  'Советы для вашей сферы': 'Rady dla Twojej branży',
+  'личный месяц': 'miesiąc osobisty',
+  'Результат месяца': 'Wynik miesiąca',
+  'Ключевые действия': 'Kluczowe działania',
+  'Измеряем': 'Mierzymy',
+  'Энергия месяца': 'Energia miesiąca',
+  'Мои задачи по неделям': 'Moje zadania na tygodnie',
+  'Трекер привычек': 'Tracker nawyków',
+  'Итоги месяца': 'Podsumowanie miesiąca',
+  'Прогресс к цели:  ____ %': 'Postęp w drodze do celu:  ____ %',
+  'Итоги года': 'Podsumowanie roku',
+  'Чего я достиг': 'Co udało mi się osiągnąć',
+  'Чему я научился': 'Czego się nauczyłem / nauczyłam',
+  'Кем я стал': 'Kim jestem teraz',
+  'Поздравляем — вы прошли свой маршрут.': 'Gratulacje — Twoja trasa ukończona.',
+  'Неделя': 'Tydzień',
+  'цифра': 'cyfra',
+  'Фокус': 'Fokus',
+  'Маршрут к цели': 'Droga do celu',
+  'Год': 'Rok',
+  'Дата': 'Data',
+  'Цифры даты': 'Cyfry daty',
+  'Цифры, которые стоит «добрать»': 'Cyfry, które warto uzupełnić',
+  'по методике Сюцай · дата рождения': 'metodą Syucai · data urodzenia',
+  'Дата рождения': 'Data urodzenia',
+  'персональный год': 'rok osobisty',
+  'Пример на': 'Przykład na',
+  'для вашей сферы': 'dla Twojej branży',
+  'Синим — то, что вы пишете сами. Так же заполняйте каждый месяц.': 'Na niebiesko — to, co wpisujesz samodzielnie. Tak samo wypełniaj każdy miesiąc.',
+  'Моя цель на': 'Mój cel na',
+};
+
 let current: Lang = 'ru';
 export const setPdfLang = (l: Lang | undefined) => {
-  current = l === 'uk' ? 'uk' : 'ru';
+  current = l === 'uk' || l === 'pl' ? l : 'ru';
 };
 export const pdfLang = () => current;
-/** Перевод подписи: t('Русский текст') → украинский, если документ на украинском. */
-export const t = (s: string) => (current === 'uk' ? (UK[s] ?? s) : s);
+/** Перевод подписи: t('Русский текст') → на язык документа. */
+
+export const t = (s: string) => (current === 'uk' ? (UK[s] ?? s) : current === 'pl' ? (PL[s] ?? s) : s);
+/** Цитата в кавычках, принятых в языке документа. */
+export const quote = (s: string) => (current === 'pl' ? `„${s}”` : `«${s}»`);

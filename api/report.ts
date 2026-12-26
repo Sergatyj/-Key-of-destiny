@@ -37,7 +37,7 @@ export default route(
         console.error('AI generation failed:', e);
         if (process.env.REQUIRE_AI === 'true') {
           await setCounters(fresh, { used: fresh.used }).catch(() => {});
-          throw new HttpError(503, lang === 'uk' ? 'Сервіс тимчасово перевантажений. Розбір не списано — спробуйте за хвилину.' : 'Сервис временно перегружен. Разбор не списан — попробуйте через минуту.');
+          throw new HttpError(503, lang === 'pl' ? 'Serwis jest chwilowo przeciążony. Analiza nie została wykorzystana — spróbuj za minutę.' : lang === 'uk' ? 'Сервіс тимчасово перевантажений. Розбір не списано — спробуйте за хвилину.' : 'Сервис временно перегружен. Разбор не списан — попробуйте через минуту.');
         }
         report = { ...base, generatedAt: new Date().toISOString(), source: 'base' };
       }

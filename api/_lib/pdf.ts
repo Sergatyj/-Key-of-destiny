@@ -4,7 +4,7 @@ import type { Content, TDocumentDefinitions } from 'pdfmake/interfaces';
 import type { Report } from '../../shared/report.js';
 import { formatDateRu } from '../../shared/suicai.js';
 import { tables } from '../../shared/tables.js';
-import { pdfLang, setPdfLang, t } from './i18n.js';
+import { pdfLang, quote, setPdfLang, t } from './i18n.js';
 import * as A from './assets.js';
 
 const require = createRequire(import.meta.url);
@@ -131,7 +131,7 @@ export function buildDoc(r: Report): TDocumentDefinitions {
     {
       unbreakable: true,
       stack: [
-        { text: `«${r.affirmation}»`, font: 'Cormorant', bold: true, fontSize: 18, italics: true, color: GOLD, alignment: 'center', margin: [20, 0, 20, 8] },
+        { text: quote(r.affirmation), font: 'Cormorant', bold: true, fontSize: 18, italics: true, color: GOLD, alignment: 'center', margin: [20, 0, 20, 8] },
         { text: t('Разбор носит информационно-развлекательный характер и не заменяет консультацию специалиста.'), fontSize: 7.5, color: '#8c7b62', alignment: 'center', margin: [0, 10, 0, 0] },
       ],
     },
@@ -142,7 +142,7 @@ export function buildDoc(r: Report): TDocumentDefinitions {
     pageMargins: [50, 56, 50, 56],
     info: { title: r.title, author: t('Код судьбы'), subject: t('Разбор по методике Сюцай') },
     defaultStyle: { font: 'Lora', fontSize: 10.5 },
-    images: { seal: `data:image/png;base64,${A.Seal}` },
+    images: { seal: sealFor() },
     background: (_page: number, size: any) => ({
       canvas: [
         { type: 'rect', x: 0, y: 0, w: size.width, h: size.height, color: PAPER },
@@ -170,6 +170,8 @@ export const pageBackground = (_page: number, size: any): any => ({
 });
 
 export const sealImage = `data:image/png;base64,${A.Seal}`;
+/** Печать на языке документа (вызывать после setPdfLang). */
+export const sealFor = () => (pdfLang() === 'pl' ? `data:image/png;base64,${A.SealPl}` : sealImage);
 
 export function renderPdf(r: Report): Promise<Buffer> {
   return renderDoc(buildDoc(r));

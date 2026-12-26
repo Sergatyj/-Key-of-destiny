@@ -3,15 +3,15 @@ import type { Content, TDocumentDefinitions } from 'pdfmake/interfaces';
 import { TONE_TEXT, type Compat, type PairTone } from '../../shared/compat.js';
 import { formatDateRu } from '../../shared/suicai.js';
 import { tables } from '../../shared/tables.js';
-import { pdfLang, setPdfLang } from './i18n.js';
-import { DARK, GOLD, INK, pageBackground, renderDoc, sealImage } from './pdf.js';
+import { pdfLang, quote, setPdfLang } from './i18n.js';
+import { DARK, GOLD, INK, pageBackground, renderDoc, sealFor } from './pdf.js';
 
 const TONE_COLOR: Record<PairTone, string> = { harmony: '#4f7a3a', mirror: '#6a5a9a', good: '#7a8a2a', work: '#9a7328', tension: '#a5532f' };
 
 export function buildCompatDoc(c: Compat): TDocumentDefinitions {
   setPdfLang(c.lang);
   const lang = pdfLang();
-  const L = (ru: string, uk: string) => (lang === 'uk' ? uk : ru);
+  const L = (ru: string, uk: string, pl: string) => (lang === 'uk' ? uk : lang === 'pl' ? pl : ru);
   const T = tables(lang);
   const TT = TONE_TEXT[lang];
   const k = c.calc;
@@ -20,8 +20,8 @@ export function buildCompatDoc(c: Compat): TDocumentDefinitions {
     stack: [
       { text: name, font: 'Cormorant', bold: true, fontSize: 18, color: DARK, alignment: 'center' },
       { text: formatDateRu(p.birthDate), fontSize: 9, color: INK, alignment: 'center', margin: [0, 0, 0, 4] },
-      { text: `${L('Сознание', 'Свідомість')} ${p.consciousness} · ${T.CONSCIOUSNESS[p.consciousness].title}`, fontSize: 9, color: GOLD, alignment: 'center' },
-      { text: `${L('Миссия', 'Місія')} ${p.mission} · ${T.MISSION[p.mission].title}`, fontSize: 9, color: GOLD, alignment: 'center' },
+      { text: `${L('Сознание', 'Свідомість', 'Świadomość')} ${p.consciousness} · ${T.CONSCIOUSNESS[p.consciousness].title}`, fontSize: 9, color: GOLD, alignment: 'center' },
+      { text: `${L('Миссия', 'Місія', 'Misja')} ${p.mission} · ${T.MISSION[p.mission].title}`, fontSize: 9, color: GOLD, alignment: 'center' },
     ],
   });
 
@@ -34,7 +34,7 @@ export function buildCompatDoc(c: Compat): TDocumentDefinitions {
 
   const content: Content[] = [
     { image: 'seal', width: 100, alignment: 'center', margin: [0, 0, 0, 8] },
-    { text: L('КОД СУДЬБЫ · СОВМЕСТИМОСТЬ', 'КОД ДОЛІ · СУМІСНІСТЬ'), font: 'Cormorant', bold: true, fontSize: 12, color: GOLD, alignment: 'center', characterSpacing: 3 },
+    { text: L('КОД СУДЬБЫ · СОВМЕСТИМОСТЬ', 'КОД ДОЛІ · СУМІСНІСТЬ', 'KOD PRZEZNACZENIA · DOPASOWANIE'), font: 'Cormorant', bold: true, fontSize: 12, color: GOLD, alignment: 'center', characterSpacing: 3 },
     { text: c.title, font: 'Cormorant', bold: true, fontSize: 24, color: DARK, alignment: 'center', margin: [0, 4, 0, 12] },
     {
       columns: [
@@ -43,7 +43,7 @@ export function buildCompatDoc(c: Compat): TDocumentDefinitions {
           width: 120,
           stack: [
             { text: `${k.score}%`, font: 'Lora', bold: true, fontSize: 34, color: GOLD, alignment: 'center' },
-            { text: L('совместимость', 'сумісність'), fontSize: 8, color: INK, alignment: 'center', characterSpacing: 1 },
+            { text: L('совместимость', 'сумісність', 'dopasowanie'), fontSize: 8, color: INK, alignment: 'center', characterSpacing: 1 },
           ],
         },
         person(c.input.nameB, k.b),
@@ -51,7 +51,7 @@ export function buildCompatDoc(c: Compat): TDocumentDefinitions {
       margin: [0, 0, 0, 12],
     },
     {
-      columns: [badge(L('Характеры', 'Характери'), k.consciousness), badge(L('Жизненные пути', 'Життєві шляхи'), k.mission), badge(L('Годы цикла', 'Роки циклу'), k.periods[0].tone)],
+      columns: [badge(L('Характеры', 'Характери', 'Charaktery'), k.consciousness), badge(L('Жизненные пути', 'Життєві шляхи', 'Drogi życiowe'), k.mission), badge(L('Годы цикла', 'Роки циклу', 'Lata cyklu'), k.periods[0].tone)],
       margin: [0, 0, 0, 10],
     },
     { text: c.intro, fontSize: 10.5, lineHeight: 1.4, color: INK, alignment: 'justify', margin: [0, 0, 0, 4] },
@@ -71,7 +71,7 @@ export function buildCompatDoc(c: Compat): TDocumentDefinitions {
     if (s.bullets?.length) content.push({ ul: s.bullets, fontSize: 10.5, lineHeight: 1.3, color: INK, markerColor: GOLD, margin: [6, 0, 0, 6] } as Content);
   });
 
-  content.push(h(L(`${k.targetYear} год по сезонам`, `${k.targetYear} рік за сезонами`)));
+  content.push(h(L(`${k.targetYear} год по сезонам`, `${k.targetYear} рік за сезонами`, `${k.targetYear} rok według pór roku`)));
   content.push({
     table: {
       widths: [70, '*'],
@@ -83,11 +83,11 @@ export function buildCompatDoc(c: Compat): TDocumentDefinitions {
     layout: { hLineColor: () => '#c9b48a', vLineWidth: () => 0, hLineWidth: (i: number) => (i === 0 ? 0 : 0.4), paddingTop: () => 5, paddingBottom: () => 5 },
   });
 
-  content.push(h(L('Периоды вашей пары: 9 лет вперёд', 'Періоди вашої пари: 9 років уперед')));
+  content.push(h(L('Периоды вашей пары: 9 лет вперёд', 'Періоди вашої пари: 9 років уперед', 'Okresy Waszego związku: 9 lat naprzód')));
   content.push({
     text: L(
       'Зелёный — гармоничный период, золотой — рабочий, терракотовый — время для внимания и бережности друг к другу.',
-      'Зелений — гармонійний період, золотий — робочий, теракотовий — час для уваги й дбайливості одне до одного.',
+      'Зелений — гармонійний період, золотий — робочий, теракотовий — час для уваги й дбайливості одне до одного.', 'Zielony — okres harmonii, złoty — okres pracy nad związkiem, terakotowy — czas uważności i wzajemnej troski.',
     ),
     fontSize: 8.5,
     color: GOLD,
@@ -110,7 +110,7 @@ export function buildCompatDoc(c: Compat): TDocumentDefinitions {
               stack: [
                 { text: p.title, font: 'Cormorant', bold: true, fontSize: 13.5, color: DARK },
                 { text: p.text, fontSize: 9.8, lineHeight: 1.3, color: INK, margin: [0, 2, 0, 2] },
-                { text: [{ text: `${L('Совет', 'Порада')}: `, bold: true, color: GOLD }, { text: p.advice }], fontSize: 9.5, color: INK, lineHeight: 1.25 },
+                { text: [{ text: `${L('Совет', 'Порада', 'Rada')}: `, bold: true, color: GOLD }, { text: p.advice }], fontSize: 9.5, color: INK, lineHeight: 1.25 },
               ],
             },
           ],
@@ -133,9 +133,9 @@ export function buildCompatDoc(c: Compat): TDocumentDefinitions {
     unbreakable: true,
     stack: [
       { canvas: [{ type: 'line', x1: 140, y1: 0, x2: 355, y2: 0, lineWidth: 0.6, lineColor: GOLD }], margin: [0, 14, 0, 10] },
-      { text: `«${c.affirmation}»`, font: 'Cormorant', bold: true, italics: true, fontSize: 18, color: GOLD, alignment: 'center', margin: [20, 0, 20, 8] },
+      { text: quote(c.affirmation), font: 'Cormorant', bold: true, italics: true, fontSize: 18, color: GOLD, alignment: 'center', margin: [20, 0, 20, 8] },
       {
-        text: L('Разбор носит информационно-развлекательный характер и не заменяет консультацию специалиста.', 'Розбір має інформаційно-розважальний характер і не замінює консультацію фахівця.'),
+        text: L('Разбор носит информационно-развлекательный характер и не заменяет консультацию специалиста.', 'Розбір має інформаційно-розважальний характер і не замінює консультацію фахівця.', 'Analiza ma charakter informacyjno-rozrywkowy i nie zastępuje konsultacji ze specjalistą.'),
         fontSize: 7.5,
         color: '#8c7b62',
         alignment: 'center',
@@ -147,12 +147,12 @@ export function buildCompatDoc(c: Compat): TDocumentDefinitions {
   return {
     pageSize: 'A4',
     pageMargins: [50, 56, 50, 56],
-    info: { title: c.title, author: L('Код судьбы', 'Код долі'), subject: L('Совместимость пары', 'Сумісність пари') },
+    info: { title: c.title, author: L('Код судьбы', 'Код долі', 'Kod przeznaczenia'), subject: L('Совместимость пары', 'Сумісність пари', 'Dopasowanie pary') },
     defaultStyle: { font: 'Lora', fontSize: 10.5 },
-    images: { seal: sealImage },
+    images: { seal: sealFor() },
     background: pageBackground,
     footer: (page: number, pages: number) => ({
-      text: `${L('Код судьбы · Совместимость', 'Код долі · Сумісність')} · ${page} / ${pages}`,
+      text: `${L('Код судьбы · Совместимость', 'Код долі · Сумісність', 'Kod przeznaczenia · Dopasowanie')} · ${page} / ${pages}`,
       fontSize: 7.5,
       color: GOLD,
       alignment: 'center',
@@ -163,4 +163,4 @@ export function buildCompatDoc(c: Compat): TDocumentDefinitions {
 }
 
 export const renderCompatPdf = (c: Compat) => renderDoc(buildCompatDoc(c));
-export const compatFileName = (c: Compat) => `Sovmestimost-${c.calc.targetYear}.pdf`;
+export const compatFileName = (c: Compat) => `${c.lang === 'pl' ? 'Dopasowanie' : 'Sovmestimost'}-${c.calc.targetYear}.pdf`;

@@ -14,6 +14,18 @@ import {
   SPHERES_UK,
   YEAR_AREAS_UK,
 } from './suicai.uk.js';
+import {
+  CHILD_PL,
+  CONSCIOUSNESS_PL,
+  DIGIT_PL,
+  MISSION_PL,
+  MONTHS_PL,
+  PERSONAL_YEAR_PL,
+  PURPOSE_PL,
+  REPORT_QUESTIONS_PL,
+  SPHERES_PL,
+  YEAR_AREAS_PL,
+} from './suicai.pl.js';
 
 // Таблицы собираются лениво (при первом вызове), чтобы не зависеть от порядка загрузки модулей.
 const build = () => {
@@ -30,11 +42,23 @@ const UK: typeof RU = {
   SPHERES: SPHERES_UK,
   MONTHS: MONTHS_UK,
 };
-return { RU, UK };
+const PL: typeof RU = {
+  CHILD: CHILD_PL,
+  CONSCIOUSNESS: CONSCIOUSNESS_PL,
+  DIGIT: DIGIT_PL,
+  MISSION: MISSION_PL,
+  PERSONAL_YEAR: PERSONAL_YEAR_PL,
+  PURPOSE: PURPOSE_PL,
+  REPORT_QUESTIONS: REPORT_QUESTIONS_PL,
+  YEAR_AREAS: YEAR_AREAS_PL,
+  SPHERES: SPHERES_PL,
+  MONTHS: MONTHS_PL,
+};
+return { RU, UK, PL };
 };
 
 let cache: ReturnType<typeof build> | null = null;
 export const tables = (lang: Lang) => {
   cache ??= build();
-  return lang === 'uk' ? cache.UK : cache.RU;
+  return lang === 'uk' ? cache.UK : lang === 'pl' ? cache.PL : cache.RU;
 };

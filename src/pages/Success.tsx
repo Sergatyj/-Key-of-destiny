@@ -56,34 +56,34 @@ export function Upsell({ product }: { product: Product }) {
   if (product === 'planner') {
     return (
       <section className="card upsell no-print" data-reveal>
-        <p className="eyebrow">{tr(lang, 'Следующий шаг', 'Наступний крок')}</p>
-        <h2>{tr(lang, 'Знать свой код мало — нужен маршрут', 'Знати свій код замало — потрібен маршрут')}</h2>
+        <p className="eyebrow">{tr(lang, 'Следующий шаг', 'Наступний крок', 'Następny krok')}</p>
+        <h2>{tr(lang, 'Знать свой код мало — нужен маршрут', 'Знати свій код замало — потрібен маршрут', 'Znać swój kod to za mało — potrzebna jest trasa')}</h2>
         <p>
           {tr(
             lang,
             'Капитан без проложенного курса болтается от берега к берегу. Получите персональный план на год: цель, 4 квартальные цели и 12 месяцев шагов — с учётом вашего кода судьбы. Красивый PDF для печати.',
-            'Капітана без прокладеного курсу кидає від берега до берега. Отримайте персональний план на рік: мета, 4 квартальні цілі та 12 місяців кроків — з урахуванням вашого коду долі. Гарний PDF для друку.',
+            'Капітана без прокладеного курсу кидає від берега до берега. Отримайте персональний план на рік: мета, 4 квартальні цілі та 12 місяців кроків — з урахуванням вашого коду долі. Гарний PDF для друку.', 'Kapitan bez wyznaczonego kursu dryfuje od brzegu do brzegu. Zamów osobisty plan na rok: cel, 4 cele kwartalne i 12 miesięcy kroków — z uwzględnieniem Twojego kodu przeznaczenia. Piękny PDF do druku.',
           )}
         </p>
         <a className="btn btn-gold btn-lg" href="/plan">
-          {tr(lang, 'Проложить маршрут на год', 'Прокласти маршрут на рік')} · {PLANNER_PRICE}
+          {tr(lang, 'Проложить маршрут на год', 'Прокласти маршрут на рік', 'Wyznacz trasę na rok')} · {PLANNER_PRICE}
         </a>
       </section>
     );
   }
   return (
     <section className="card upsell no-print" data-reveal>
-      <p className="eyebrow">{tr(lang, 'Дополните маршрут', 'Доповніть маршрут')}</p>
-      <h2>{tr(lang, 'Узнайте свой код судьбы — и код ваших детей', 'Дізнайтеся свій код долі — і код ваших дітей')}</h2>
+      <p className="eyebrow">{tr(lang, 'Дополните маршрут', 'Доповніть маршрут', 'Uzupełnij swoją trasę')}</p>
+      <h2>{tr(lang, 'Узнайте свой код судьбы — и код ваших детей', 'Дізнайтеся свій код долі — і код ваших дітей', 'Poznaj swój kod przeznaczenia — i kod swoich dzieci')}</h2>
       <p>
         {tr(
           lang,
           '2 персональных разбора по методике Сюцай: суперсила, миссия, прогноз на год. Для детей — таланты и что развивать.',
-          '2 персональні розбори за методикою Сюцай: суперсила, місія, прогноз на рік. Для дітей — таланти й що розвивати.',
+          '2 персональні розбори за методикою Сюцай: суперсила, місія, прогноз на рік. Для дітей — таланти й що розвивати.', '2 osobiste analizy metodą Syucai: supermoc, misja, prognoza na rok. Dla dzieci — talenty i co rozwijać.',
         )}
       </p>
       <a className="btn btn-gold btn-lg" href="/">
-        {tr(lang, '2 разбора', '2 розбори')} · {PRICE_LABEL}
+        {tr(lang, '2 разбора', '2 розбори', '2 analizy')} · {PRICE_LABEL}
       </a>
     </section>
   );
@@ -127,8 +127,8 @@ export default function Success() {
   const submitReport = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!sessionId) return;
-    if (!name.trim()) return setError(tr(lang, 'Укажите имя', "Вкажіть ім'я"));
-    if (!parseDate(date)) return setError(tr(lang, 'Укажите корректную дату рождения', 'Вкажіть правильну дату народження'));
+    if (!name.trim()) return setError(tr(lang, 'Укажите имя', "Вкажіть ім'я", 'Podaj imię'));
+    if (!parseDate(date)) return setError(tr(lang, 'Укажите корректную дату рождения', 'Вкажіть правильну дату народження', 'Podaj poprawną datę urodzenia'));
     setError('');
     setState('generating');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -170,8 +170,8 @@ export default function Success() {
   const submitCompat = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!sessionId) return;
-    if (!(pair.nameA || '').trim() || !(pair.nameB || '').trim()) return setError(tr(lang, 'Укажите оба имени', 'Вкажіть обидва імені'));
-    if (!parseDate(pair.dateA || '') || !parseDate(pair.dateB || '')) return setError(tr(lang, 'Укажите обе даты рождения', 'Вкажіть обидві дати народження'));
+    if (!(pair.nameA || '').trim() || !(pair.nameB || '').trim()) return setError(tr(lang, 'Укажите оба имени', 'Вкажіть обидва імені', 'Podaj oba imiona'));
+    if (!parseDate(pair.dateA || '') || !parseDate(pair.dateB || '')) return setError(tr(lang, 'Укажите обе даты рождения', 'Вкажіть обидві дати народження', 'Podaj obie daty urodzenia'));
     setError('');
     setState('generating');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -206,7 +206,7 @@ export default function Success() {
   const SavedList = () =>
     reports.length + planners.length + compats.length > 0 ? (
       <section className="card" data-reveal>
-        <h3 className="card-title">{tr(lang, 'Ваши документы', 'Ваші документи')}</h3>
+        <h3 className="card-title">{tr(lang, 'Ваши документы', 'Ваші документи', 'Twoje dokumenty')}</h3>
         <div className="saved">
           {compats.map((s) => (
             <button key={s.compat.id} className="saved-item" onClick={() => open(s)}>
@@ -215,19 +215,19 @@ export default function Success() {
                 <b>
                   {s.compat.input.nameA} + {s.compat.input.nameB}
                 </b>
-                <small>{tr(lang, 'Совместимость', 'Сумісність')} · {s.compat.calc.score}%</small>
+                <small>{tr(lang, 'Совместимость', 'Сумісність', 'Dopasowanie')} · {s.compat.calc.score}%</small>
               </span>
-              <span className="saved-open">{tr(lang, 'Открыть →', 'Відкрити →')}</span>
+              <span className="saved-open">{tr(lang, 'Открыть →', 'Відкрити →', 'Otwórz →')}</span>
             </button>
           ))}
           {planners.map((s) => (
             <button key={s.planner.id} className="saved-item" onClick={() => open(s)}>
               <span className="saved-kind">⚓︎</span>
               <span>
-                <b>{tr(lang, 'Маршрут к цели', 'Маршрут до мети')} {s.planner.year}</b>
+                <b>{tr(lang, 'Маршрут к цели', 'Маршрут до мети', 'Droga do celu')} {s.planner.year}</b>
                 <small>{s.planner.input.name}</small>
               </span>
-              <span className="saved-open">{tr(lang, 'Открыть →', 'Відкрити →')}</span>
+              <span className="saved-open">{tr(lang, 'Открыть →', 'Відкрити →', 'Otwórz →')}</span>
             </button>
           ))}
           {reports.map((s) => (
@@ -237,7 +237,7 @@ export default function Success() {
                 <b>{s.report.name}</b>
                 <small>{formatDateRu(s.report.calc.birthDate)}</small>
               </span>
-              <span className="saved-open">{tr(lang, 'Открыть →', 'Відкрити →')}</span>
+              <span className="saved-open">{tr(lang, 'Открыть →', 'Відкрити →', 'Otwórz →')}</span>
             </button>
           ))}
         </div>
@@ -248,7 +248,7 @@ export default function Success() {
   const BuyMore = () =>
     paymentUrl(product) ? (
       <a className="btn btn-gold" href={paymentUrl(product)}>
-        {product === 'planner' ? `${tr(lang, 'Ещё один планер', 'Ще один планер')} · ${PLANNER_PRICE}` : `${tr(lang, 'Купить ещё 2 разбора', 'Купити ще 2 розбори')} · ${PRICE_LABEL}`}
+        {product === 'planner' ? `${tr(lang, 'Ещё один планер', 'Ще один планер', 'Jeszcze jeden planer')} · ${PLANNER_PRICE}` : `${tr(lang, 'Купить ещё 2 разбора', 'Купити ще 2 розбори', 'Kup jeszcze 2 analizy')} · ${PRICE_LABEL}`}
       </a>
     ) : null;
 
@@ -256,13 +256,13 @@ export default function Success() {
     <main className="page">
       <nav className="topbar no-print">
         <a href="/" className="brand">
-          <img src="/seal-256.png" alt="" width={36} height={36} />
-          <span>{tr(lang, 'Код судьбы', 'Код долі')}</span>
+          <img src={lang === 'pl' ? '/seal-pl-256.png' : '/seal-256.png'} alt="" width={36} height={36} />
+          <span>{tr(lang, 'Код судьбы', 'Код долі', 'Kod przeznaczenia')}</span>
         </a>
         {info && state !== 'checking' && (
-          <span className="credits" title={tr(lang, 'Осталось по этой оплате', 'Залишилося за цією оплатою')}>
-            {info.demo ? tr(lang, 'ДЕМО · ', 'ДЕМО · ') : ''}
-            {info.product === 'planner' ? tr(lang, 'планеров', 'планерів') : info.product === 'compat' ? tr(lang, 'совместимость', 'сумісність') : tr(lang, 'разборов', 'розборів')}: <b>{info.remaining}</b>
+          <span className="credits" title={tr(lang, 'Осталось по этой оплате', 'Залишилося за цією оплатою', 'Pozostało w ramach tej płatności')}>
+            {info.demo ? tr(lang, 'ДЕМО · ', 'ДЕМО · ', 'DEMO · ') : ''}
+            {info.product === 'planner' ? tr(lang, 'планеров', 'планерів', 'planerów') : info.product === 'compat' ? tr(lang, 'совместимость', 'сумісність', 'dopasowanie') : tr(lang, 'разборов', 'розборів', 'analiz')}: <b>{info.remaining}</b>
           </span>
         )}
       </nav>
@@ -272,17 +272,17 @@ export default function Success() {
       {state === 'nosession' && (
         <section className="card center" data-reveal>
           <Seal size="sm" />
-          <h1>{tr(lang, 'Документы откроются после оплаты', 'Документи відкриються після оплати')}</h1>
-          <p className="muted">{tr(lang, 'Выберите, что вам нужно:', 'Оберіть, що вам потрібно:')}</p>
+          <h1>{tr(lang, 'Документы откроются после оплаты', 'Документи відкриються після оплати', 'Dokumenty otworzą się po dokonaniu płatności')}</h1>
+          <p className="muted">{tr(lang, 'Выберите, что вам нужно:', 'Оберіть, що вам потрібно:', 'Wybierz, czego potrzebujesz:')}</p>
           <div className="stack-btns">
             <a className="btn btn-gold" href="/">
-              {tr(lang, '2 разбора по дате рождения', '2 розбори за датою народження')} · {PRICE_LABEL}
+              {tr(lang, '2 разбора по дате рождения', '2 розбори за датою народження', '2 analizy daty urodzenia')} · {PRICE_LABEL}
             </a>
             <a className="btn btn-ghost" href="/plan">
-              {tr(lang, 'Маршрут к цели на год', 'Маршрут до мети на рік')} · {PLANNER_PRICE}
+              {tr(lang, 'Маршрут к цели на год', 'Маршрут до мети на рік', 'Droga do celu na rok')} · {PLANNER_PRICE}
             </a>
             <a className="btn btn-ghost" href="/#compat">
-              {tr(lang, 'Совместимость пары', 'Сумісність пари')} · {PLANNER_PRICE}
+              {tr(lang, 'Совместимость пары', 'Сумісність пари', 'Dopasowanie pary')} · {PLANNER_PRICE}
             </a>
           </div>
           <SavedList />
@@ -291,17 +291,17 @@ export default function Success() {
 
       {state === 'error' && (
         <section className="card center" data-reveal>
-          <h1>{tr(lang, 'Не удалось проверить оплату', 'Не вдалося перевірити оплату')}</h1>
+          <h1>{tr(lang, 'Не удалось проверить оплату', 'Не вдалося перевірити оплату', 'Nie udało się sprawdzić płatności')}</h1>
           <p className="error">{error}</p>
           <p className="muted">
             {tr(
               lang,
               'Если оплата прошла только что, подождите минуту и нажмите «Проверить снова». Если проблема осталась — напишите нам и приложите чек от Stripe.',
-              'Якщо оплата пройшла щойно, зачекайте хвилину й натисніть «Перевірити знову». Якщо проблема залишилася — напишіть нам і додайте чек від Stripe.',
+              'Якщо оплата пройшла щойно, зачекайте хвилину й натисніть «Перевірити знову». Якщо проблема залишилася — напишіть нам і додайте чек від Stripe.', 'Jeśli płatność została dokonana przed chwilą, odczekaj minutę i kliknij „Sprawdź ponownie”. Jeśli problem nie zniknie — napisz do nas i dołącz potwierdzenie ze Stripe.',
             )}
           </p>
           <button className="btn btn-gold" onClick={refresh}>
-            {tr(lang, 'Проверить снова', 'Перевірити знову')}
+            {tr(lang, 'Проверить снова', 'Перевірити знову', 'Sprawdź ponownie')}
           </button>
           <SavedList />
         </section>
@@ -314,7 +314,7 @@ export default function Success() {
           <div className="after-report no-print">
             {info?.product === 'reports' && info.remaining > 0 ? (
               <button className="btn btn-gold btn-lg" onClick={() => setState('ready')}>
-                {tr(lang, 'Сделать ещё разбор (осталось', 'Зробити ще розбір (залишилося')} {info.remaining})
+                {tr(lang, 'Сделать ещё разбор (осталось', 'Зробити ще розбір (залишилося', 'Przygotuj kolejną analizę (pozostało')} {info.remaining})
               </button>
             ) : (
               <SavedList />
@@ -342,25 +342,25 @@ export default function Success() {
         <>
           <section className="section-head center" data-reveal>
             <Seal size="sm" />
-            <p className="eyebrow">{tr(lang, 'Спасибо за оплату', 'Дякуємо за оплату')}</p>
+            <p className="eyebrow">{tr(lang, 'Спасибо за оплату', 'Дякуємо за оплату', 'Dziękujemy za płatność')}</p>
             <h1>
               {info.remaining <= 0 ? (
                 info.product === 'planner'
-                  ? tr(lang, 'Ваш планер уже создан', 'Ваш планер уже створено')
+                  ? tr(lang, 'Ваш планер уже создан', 'Ваш планер уже створено', 'Twój planer jest już gotowy')
                   : info.product === 'compat'
-                    ? tr(lang, 'Разбор совместимости уже создан', 'Розбір сумісності вже створено')
-                    : tr(lang, 'Все разборы использованы', 'Усі розбори використано')
+                    ? tr(lang, 'Разбор совместимости уже создан', 'Розбір сумісності вже створено', 'Analiza dopasowania jest już gotowa')
+                    : tr(lang, 'Все разборы использованы', 'Усі розбори використано', 'Wszystkie analizy zostały wykorzystane')
               ) : info.product === 'compat' ? (
                 <>
-                  {tr(lang, 'Узнаем', 'Дізнаємося')} <span className="gold-text">{tr(lang, 'совместимость вашей пары', 'сумісність вашої пари')}</span>
+                  {tr(lang, 'Узнаем', 'Дізнаємося', 'Sprawdźmy')} <span className="gold-text">{tr(lang, 'совместимость вашей пары', 'сумісність вашої пари', 'dopasowanie Waszej pary')}</span>
                 </>
               ) : info.product === 'planner' ? (
                 <>
-                  {tr(lang, 'Проложим ваш', 'Прокладемо ваш')} <span className="gold-text">{tr(lang, 'маршрут к цели', 'маршрут до мети')}</span>
+                  {tr(lang, 'Проложим ваш', 'Прокладемо ваш', 'Wyznaczmy Twoją')} <span className="gold-text">{tr(lang, 'маршрут к цели', 'маршрут до мети', 'drogę do celu')}</span>
                 </>
               ) : (
                 <>
-                  {tr(lang, 'Доступно разборов:', 'Доступно розборів:')} <span className="gold-text">{info.remaining}</span>
+                  {tr(lang, 'Доступно разборов:', 'Доступно розборів:', 'Dostępne analizy:')} <span className="gold-text">{info.remaining}</span>
                 </>
               )}
             </h1>
@@ -372,29 +372,29 @@ export default function Success() {
             <form className="card order-form" onSubmit={submitCompat} data-reveal>
               <CompatFields v={pair} set={(k, val) => setPair({ ...pair, [k]: val })} prefix="sc" />
               {error && <p className="error">{error}</p>}
-              <button className="btn btn-gold btn-lg btn-block">{tr(lang, 'Получить разбор пары', 'Отримати розбір пари')}</button>
-              <p className="small muted center">{tr(lang, 'Подготовка займёт 1–2 минуты. Не закрывайте страницу.', 'Підготовка займе 1–2 хвилини. Не закривайте сторінку.')}</p>
+              <button className="btn btn-gold btn-lg btn-block">{tr(lang, 'Получить разбор пары', 'Отримати розбір пари', 'Przygotuj analizę pary')}</button>
+              <p className="small muted center">{tr(lang, 'Подготовка займёт 1–2 минуты. Не закрывайте страницу.', 'Підготовка займе 1–2 хвилини. Не закривайте сторінку.', 'Przygotowanie potrwa 1–2 minuty. Nie zamykaj strony.')}</p>
             </form>
           )}
 
           {info.remaining > 0 && info.product === 'reports' && (
             <form className="card order-form" onSubmit={submitReport} data-reveal>
-              <div className="kind-switch" role="radiogroup" aria-label={tr(lang, 'Для кого разбор', 'Для кого розбір')}>
+              <div className="kind-switch" role="radiogroup" aria-label={tr(lang, 'Для кого разбор', 'Для кого розбір', 'Dla kogo analiza')}>
                 <button type="button" role="radio" aria-checked={kind === 'self'} className={kind === 'self' ? 'on' : ''} onClick={() => setKind('self')}>
-                  ☉ {tr(lang, 'Для себя', 'Для себе')}
+                  ☉ {tr(lang, 'Для себя', 'Для себе', 'Dla Ciebie')}
                 </button>
                 <button type="button" role="radio" aria-checked={kind === 'child'} className={kind === 'child' ? 'on' : ''} onClick={() => setKind('child')}>
-                  ☽ {tr(lang, 'Для ребёнка', 'Для дитини')}
+                  ☽ {tr(lang, 'Для ребёнка', 'Для дитини', 'Dla dziecka')}
                 </button>
               </div>
-              <label htmlFor="name">{kind === 'child' ? tr(lang, 'Имя ребёнка', "Ім'я дитини") : tr(lang, 'Ваше имя', "Ваше ім'я")}</label>
-              <input id="name" autoComplete={kind === 'self' ? 'given-name' : 'off'} maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder={kind === 'child' ? tr(lang, 'Например, Мария', 'Наприклад, Марія') : tr(lang, 'Например, Анна', 'Наприклад, Анна')} required />
-              <label htmlFor="dob">{tr(lang, 'Дата рождения', 'Дата народження')}</label>
+              <label htmlFor="name">{kind === 'child' ? tr(lang, 'Имя ребёнка', "Ім'я дитини", 'Imię dziecka') : tr(lang, 'Ваше имя', "Ваше ім'я", 'Twoje imię')}</label>
+              <input id="name" autoComplete={kind === 'self' ? 'given-name' : 'off'} maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder={kind === 'child' ? tr(lang, 'Например, Мария', 'Наприклад, Марія', 'Na przykład Maria') : tr(lang, 'Например, Анна', 'Наприклад, Анна', 'Na przykład Anna')} required />
+              <label htmlFor="dob">{tr(lang, 'Дата рождения', 'Дата народження', 'Data urodzenia')}</label>
               <input id="dob" type="date" min="1900-01-01" max="2100-12-31" value={date} onChange={(e) => setDate(e.target.value)} required />
               {error && <p className="error">{error}</p>}
-              <button className="btn btn-gold btn-lg btn-block">{tr(lang, 'Получить разбор', 'Отримати розбір')}</button>
+              <button className="btn btn-gold btn-lg btn-block">{tr(lang, 'Получить разбор', 'Отримати розбір', 'Zamów analizę')}</button>
               <p className="small muted center">
-                {tr(lang, 'Будет использован 1 разбор из', 'Буде використано 1 розбір із')} {info.remaining}.
+                {tr(lang, 'Будет использован 1 разбор из', 'Буде використано 1 розбір із', 'Zostanie wykorzystana 1 analiza z')} {info.remaining}.
               </p>
             </form>
           )}

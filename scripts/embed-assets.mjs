@@ -7,6 +7,7 @@ const files = {
   LoraSemiBold: 'assets/Lora-SemiBold.ttf',
   LoraItalic: 'assets/Lora-Italic.ttf',
   Seal: 'assets/seal-pdf.png',
+  SealPl: 'assets/seal-pdf-pl.png',
 };
 let out = '// Сгенерировано scripts/embed-assets.mjs — не редактировать вручную.\n';
 for (const [k, p] of Object.entries(files)) {

@@ -106,34 +106,34 @@ export function validatePlannerInput(b: Record<string, unknown>): PlannerInput |
 export const PLANNER_LIMITS = LIMITS;
 
 export function plannerToText(p: Planner): string {
-  const T = (ru: string, uk: string) => (p.lang === 'uk' ? uk : ru);
+  const T = (ru: string, uk: string, pl: string) => (p.lang === 'uk' ? uk : p.lang === 'pl' ? pl : ru);
   const L: string[] = [];
   L.push(`${p.title.toUpperCase()}`, `${p.input.name} · ${formatDateRu(p.input.birthDate)}`, '');
-  L.push(T('ЦЕЛЬ', 'МЕТА'), p.goalStatement, '', T('ЗАЧЕМ', 'НАВІЩО'), p.why, '', T('КТО Я В КОНЦЕ ПУТИ', 'ХТО Я НАПРИКІНЦІ ШЛЯХУ'), p.identity, '', T('31 ДЕКАБРЯ', '31 ГРУДНЯ'), p.finishLine, '');
-  L.push(T('КВАРТАЛЫ', 'КВАРТАЛИ'));
-  p.quarters.forEach((q) => L.push(`◆ ${q.name}: ${q.milestone} (${T('фокус', 'фокус')}: ${q.focus})`));
+  L.push(T('ЦЕЛЬ', 'МЕТА', 'CEL'), p.goalStatement, '', T('ЗАЧЕМ', 'НАВІЩО', 'DLACZEGO'), p.why, '', T('КТО Я В КОНЦЕ ПУТИ', 'ХТО Я НАПРИКІНЦІ ШЛЯХУ', 'KIM JESTEM NA KOŃCU DROGI'), p.identity, '', T('31 ДЕКАБРЯ', '31 ГРУДНЯ', '31 GRUDNIA'), p.finishLine, '');
+  L.push(T('КВАРТАЛЫ', 'КВАРТАЛИ', 'KWARTAŁY'));
+  p.quarters.forEach((q) => L.push(`◆ ${q.name}: ${q.milestone} (${T('фокус', 'фокус', 'fokus')}: ${q.focus})`));
   L.push('');
   p.months.forEach((m) => {
-    L.push(`${m.month.toUpperCase()} — ${m.theme}`, `${T('Результат месяца', 'Результат місяця')}: ${m.milestone}`);
+    L.push(`${m.month.toUpperCase()} — ${m.theme}`, `${T('Результат месяца', 'Результат місяця', 'Wynik miesiąca')}: ${m.milestone}`);
     m.actions.forEach((a) => L.push(`  ☐ ${a}`));
-    L.push(`${T('Измеряем', 'Вимірюємо')}: ${m.metric}`, `${T('Энергия месяца', 'Енергія місяця')}: ${m.energy}`, '');
+    L.push(`${T('Измеряем', 'Вимірюємо', 'Mierzymy')}: ${m.metric}`, `${T('Энергия месяца', 'Енергія місяця', 'Energia miesiąca')}: ${m.energy}`, '');
   });
   if (p.example) {
     const e = p.example;
-    L.push(`${T('КАК ЗАПОЛНЯТЬ — ПРИМЕР', 'ЯК ЗАПОВНЮВАТИ — ПРИКЛАД')} (${e.month.toUpperCase()})`);
-    e.weekTasks.forEach((t, i) => L.push(`  ${T('Неделя', 'Тиждень')} ${i + 1}: ${t}`));
-    L.push(`  ${T('Привычки для трекера', 'Звички для трекера')}: ${e.habits.join(', ')}`);
+    L.push(`${T('КАК ЗАПОЛНЯТЬ — ПРИМЕР', 'ЯК ЗАПОВНЮВАТИ — ПРИКЛАД', 'JAK WYPEŁNIAĆ — PRZYKŁAD')} (${e.month.toUpperCase()})`);
+    e.weekTasks.forEach((t, i) => L.push(`  ${T('Неделя', 'Тиждень', 'Tydzień')} ${i + 1}: ${t}`));
+    L.push(`  ${T('Привычки для трекера', 'Звички для трекера', 'Nawyki do trackera')}: ${e.habits.join(', ')}`);
     L.push(
-      `  ${T('Итоги месяца', 'Підсумки місяця')}: ${T('что получилось', 'що вдалося')} — ${e.review.done}; ${T('что мешало', 'що заважало')} — ${e.review.blocked}; ${T('что изменю', 'що зміню')} — ${e.review.change}; ${T('прогресс', 'прогрес')} — ${e.review.progress}`,
+      `  ${T('Итоги месяца', 'Підсумки місяця', 'Podsumowanie miesiąca')}: ${T('что получилось', 'що вдалося', 'co się udało')} — ${e.review.done}; ${T('что мешало', 'що заважало', 'co przeszkadzało')} — ${e.review.blocked}; ${T('что изменю', 'що зміню', 'co zmienię')} — ${e.review.change}; ${T('прогресс', 'прогрес', 'postęp')} — ${e.review.progress}`,
     );
     e.tips.forEach((t) => L.push(`  • ${t}`));
     L.push('');
   }
-  L.push(T('ПРЕПЯТСТВИЯ И ПЛАН «ЕСЛИ… ТО…»', 'ПЕРЕШКОДИ ТА ПЛАН «ЯКЩО… ТО…»'));
+  L.push(T('ПРЕПЯТСТВИЯ И ПЛАН «ЕСЛИ… ТО…»', 'ПЕРЕШКОДИ ТА ПЛАН «ЯКЩО… ТО…»', 'PRZESZKODY I PLAN „JEŚLI… TO…”'));
   p.obstacles.forEach((o) => L.push(`  • ${o.obstacle} → ${o.ifThen}`));
-  L.push('', T('ЕЖЕНЕДЕЛЬНЫЙ РИТУАЛ', 'ЩОТИЖНЕВИЙ РИТУАЛ'));
+  L.push('', T('ЕЖЕНЕДЕЛЬНЫЙ РИТУАЛ', 'ЩОТИЖНЕВИЙ РИТУАЛ', 'COTYGODNIOWY RYTUAŁ'));
   p.weeklyRitual.forEach((r) => L.push(`  • ${r}`));
-  L.push('', `«${p.affirmation}»`, '', T('Код судьбы · Маршрут к цели', 'Код долі · Маршрут до мети'));
+  L.push('', p.lang === 'pl' ? `„${p.affirmation}”` : `«${p.affirmation}»`, '', T('Код судьбы · Маршрут к цели', 'Код долі · Маршрут до мети', 'Kod przeznaczenia · Droga do celu'));
   return L.join('\n');
 }
 

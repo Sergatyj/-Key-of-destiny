@@ -20,7 +20,7 @@ function PayButton({ className = '', children }: { className?: string; children?
       onClick={(e) => {
         if (!url) {
           e.preventDefault();
-          alert(tr(lang, 'Оплата скоро будет подключена.', 'Оплата незабаром буде підключена.'));
+          alert(tr(lang, 'Оплата скоро будет подключена.', 'Оплата незабаром буде підключена.', 'Płatność będzie dostępna wkrótce.'));
           return;
         }
         // Сначала дата рождения — потом оплата.
@@ -36,7 +36,7 @@ function PayButton({ className = '', children }: { className?: string; children?
         savePendingDate(d);
       }}
     >
-      {children || `${tr(lang, 'Получить разбор', 'Отримати розбір')} · ${PRICE_LABEL}`}
+      {children || `${tr(lang, 'Получить разбор', 'Отримати розбір', 'Zamów analizę')} · ${PRICE_LABEL}`}
     </a>
   );
 }
@@ -55,6 +55,13 @@ const FAQ = {
     ['Як отримати розбір після оплати?', 'Після оплати ви автоматично повернетеся на сайт. Введіть ім\'я та дату народження — приблизно за хвилину розбір буде готовий. Його можна завантажити в PDF, роздрукувати або скопіювати.'],
     ['Що, якщо я закрию сторінку?', 'Доступ і готові розбори зберігаються на цьому пристрої — просто відкрийте сайт знову. А завантажений PDF залишиться у вас назавжди.'],
     ['Це передбачення майбутнього?', 'Це інструмент самопізнання: він підсвічує сильні сторони та сприятливі періоди для дій. Рішення завжди залишаються за вами.'],
+  ],
+  pl: [
+    ['Czym jest Syucai?', 'Syucai to popularna metoda psychologii liczb. Na podstawie daty urodzenia oblicza się liczbę świadomości (z dnia urodzenia), liczbę misji (z całej daty) i matrycę cyfr. Opisują one charakter, talenty i zadania życiowe człowieka.'],
+    ['Dlaczego 2 analizy?', `Za ${PRICE_LABEL} otrzymujesz 2 pełne analizy. Na przykład jedną dla siebie z prognozą na ${YEAR} rok, a drugą — dla dziecka, partnera lub przyjaciółki.`],
+    ['Jak otrzymam analizę po płatności?', 'Po płatności automatycznie wrócisz na stronę. Wpisz imię i datę urodzenia — po około minucie analiza będzie gotowa. Możesz ją pobrać w PDF, wydrukować lub skopiować.'],
+    ['Co, jeśli zamknę stronę?', 'Dostęp i gotowe analizy są zapisywane na tym urządzeniu — po prostu otwórz stronę ponownie. A pobrany PDF zostanie u Ciebie na zawsze.'],
+    ['Czy to przepowiadanie przyszłości?', 'To narzędzie do poznawania siebie: podkreśla mocne strony i dobre okresy do działania. Decyzje zawsze należą do Ciebie.'],
   ],
 };
 
@@ -85,7 +92,7 @@ export default function Landing() {
       <LangSwitch />
       {hasAccess && (
         <a className="resume no-print" href="/success">
-          {tr(lang, 'Ваши разборы и планы →', 'Ваші розбори та плани →')} <b>{tr(lang, 'открыть', 'відкрити')}</b>
+          {tr(lang, 'Ваши разборы и планы →', 'Ваші розбори та плани →', 'Twoje analizy i plany →')} <b>{tr(lang, 'открыть', 'відкрити', 'otwórz')}</b>
         </a>
       )}
 
@@ -94,17 +101,17 @@ export default function Landing() {
           <Seal />
         </div>
         <h1 className="hero-title">
-          {tr(lang, 'Что ждёт вас', 'Що чекає на вас')} <span className="gold-text">{tr(lang, 'в', 'у')} {YEAR}&nbsp;{tr(lang, 'году?', 'році?')}</span>
+          {tr(lang, 'Что ждёт вас', 'Що чекає на вас', 'Co czeka Cię')} <span className="gold-text">{tr(lang, 'в', 'у', 'w')} {YEAR}&nbsp;{tr(lang, 'году?', 'році?', 'roku?')}</span>
         </h1>
         <p className="hero-sub">
           {tr(
             lang,
             'Разбор по дате рождения по методике Сюцай: ваша миссия и предназначение, чем заниматься, чему учиться — и прогноз на год в деньгах, отношениях и здоровье. А ещё — какие таланты скрыты в ваших детях.',
-            'Розбір за датою народження за методикою Сюцай: ваша місія та призначення, чим займатися, чого навчатися — і прогноз на рік у грошах, стосунках і здоров\'ї. А ще — які таланти приховані у ваших дітях.',
+            'Розбір за датою народження за методикою Сюцай: ваша місія та призначення, чим займатися, чого навчатися — і прогноз на рік у грошах, стосунках і здоров\'ї. А ще — які таланти приховані у ваших дітях.', 'Analiza daty urodzenia metodą Syucai: Twoja misja i przeznaczenie, czym się zajmować, czego się uczyć — oraz prognoza na rok: pieniądze, relacje i zdrowie. A także — jakie talenty kryją się w Twoich dzieciach.',
           )}
         </p>
         <form className="card hero-form" id="hero-date-card" onSubmit={(e) => e.preventDefault()}>
-          <label htmlFor="hero-date">{tr(lang, 'Ваша дата рождения', 'Ваша дата народження')}</label>
+          <label htmlFor="hero-date">{tr(lang, 'Ваша дата рождения', 'Ваша дата народження', 'Twoja data urodzenia')}</label>
           <input
             id="hero-date"
             type="date"
@@ -117,10 +124,10 @@ export default function Landing() {
             }}
             required
           />
-          <p className="need-hint">{tr(lang, 'Сначала введите дату рождения ↑', 'Спершу введіть дату народження ↑')}</p>
-          <PayButton className="btn-block">{tr(lang, 'Получить полный разбор', 'Отримати повний розбір')} · {PRICE_LABEL}</PayButton>
+          <p className="need-hint">{tr(lang, 'Сначала введите дату рождения ↑', 'Спершу введіть дату народження ↑', 'Najpierw wpisz datę urodzenia ↑')}</p>
+          <PayButton className="btn-block">{tr(lang, 'Получить полный разбор', 'Отримати повний розбір', 'Zamów pełną analizę')} · {PRICE_LABEL}</PayButton>
         </form>
-        <p className="hero-note">{tr(lang, `2 разбора за ${PRICE_LABEL} — для себя и ребёнка · скачивание в PDF`, `2 розбори за ${PRICE_LABEL} — для себе й дитини · завантаження в PDF`)}</p>
+        <p className="hero-note">{tr(lang, `2 разбора за ${PRICE_LABEL} — для себя и ребёнка · скачивание в PDF`, `2 розбори за ${PRICE_LABEL} — для себе й дитини · завантаження в PDF`, `2 analizy za ${PRICE_LABEL} — dla Ciebie i dziecka · do pobrania w PDF`)}</p>
         <div className="scroll-cue" aria-hidden>
           <span />
         </div>
@@ -128,15 +135,17 @@ export default function Landing() {
 
       <section className="section" id="what">
         <div className="section-head" data-reveal>
-          <p className="eyebrow">{tr(lang, 'Что внутри', 'Що всередині')}</p>
-          <h2>{tr(lang, 'Два разбора — для себя и для близких', 'Два розбори — для себе і для близьких')}</h2>
+          <p className="eyebrow">{tr(lang, 'Что внутри', 'Що всередині', 'Co jest w środku')}</p>
+          <h2>{tr(lang, 'Два разбора — для себя и для близких', 'Два розбори — для себе і для близьких', 'Dwie analizy — dla Ciebie i dla bliskich')}</h2>
         </div>
         <div className="grid-2">
           <div className="card feature" data-reveal>
             <div className="feature-icon" aria-hidden>☉</div>
-            <h3>{tr(lang, 'Для себя', 'Для себе')}</h3>
+            <h3>{tr(lang, 'Для себя', 'Для себе', 'Dla Ciebie')}</h3>
             <ul>
-              {(lang === 'uk'
+              {(lang === 'pl'
+                ? ['Kim jesteś i na czym polega Twoja supermoc', 'Twoja misja i przeznaczenie', 'Czym się zajmować, aby się spełniać', 'Jakie umiejętności rozwijać i czego się uczyć', 'Mocne strony i co warto uzupełnić według matrycy', `Prognoza na ${YEAR}: pieniądze, relacje, zdrowie`, 'Prognoza według pór roku i najlepsze miesiące']
+                : lang === 'uk'
                 ? ['Хто ви і в чому ваша суперсила', 'Ваша місія та призначення', 'Чим займатися, щоб самореалізуватися', 'Які навички розвивати й чого навчатися', 'Сильні сторони і що «добрати» за матрицею', `Прогноз на ${YEAR}: гроші, стосунки, здоров'я`, 'Прогноз за сезонами та найкращі місяці']
                 : ['Кто вы и в чём ваша суперсила', 'Ваша миссия и предназначение', 'Чем заниматься, чтобы самореализоваться', 'Какие навыки развивать и чему обучаться', 'Сильные стороны и что «добрать» по матрице', `Прогноз на ${YEAR}: деньги, отношения, здоровье`, 'Прогноз по сезонам и лучшие месяцы']
               ).map((x) => (
@@ -146,9 +155,11 @@ export default function Landing() {
           </div>
           <div className="card feature" data-reveal>
             <div className="feature-icon" aria-hidden>☽</div>
-            <h3>{tr(lang, 'Для ребёнка', 'Для дитини')}</h3>
+            <h3>{tr(lang, 'Для ребёнка', 'Для дитини', 'Dla dziecka')}</h3>
             <ul>
-              {(lang === 'uk'
+              {(lang === 'pl'
+                ? ['Charakter i naturalne talenty', 'Co rozwijać: kółka, zajęcia, hobby', 'Jak rozmawiać i motywować', 'Na co powinni zwrócić uwagę rodzice', 'Zawody przyszłości', `Prognoza dla dziecka na ${YEAR}`]
+                : lang === 'uk'
                 ? ['Характер і природні таланти', 'Що розвивати: гуртки, заняття, хобі', 'Як спілкуватися й мотивувати', 'На що звернути увагу батькам', 'Професії майбутнього', `Прогноз для дитини на ${YEAR}`]
                 : ['Характер и природные таланты', 'Что развивать: кружки, занятия, хобби', 'Как общаться и мотивировать', 'На что обратить внимание родителям', 'Профессии будущего', `Прогноз для ребёнка на ${YEAR}`]
               ).map((x) => (
@@ -161,11 +172,17 @@ export default function Landing() {
 
       <section className="section" id="how">
         <div className="section-head" data-reveal>
-          <p className="eyebrow">{tr(lang, 'Как это работает', 'Як це працює')}</p>
-          <h2>{tr(lang, 'Три шага до вашего кода', 'Три кроки до вашого коду')}</h2>
+          <p className="eyebrow">{tr(lang, 'Как это работает', 'Як це працює', 'Jak to działa')}</p>
+          <h2>{tr(lang, 'Три шага до вашего кода', 'Три кроки до вашого коду', 'Trzy kroki do Twojego kodu')}</h2>
         </div>
         <ol className="steps">
-          {(lang === 'uk'
+          {(lang === 'pl'
+            ? [
+                ['Płatność', `${PRICE_LABEL} przez Stripe — karta, Apple Pay, Google Pay.`],
+                ['Data urodzenia', 'Wpisz imię i datę — swoją lub dziecka.'],
+                ['Twoja analiza', 'Piękna analiza na ekranie i w PDF do pobrania.'],
+              ]
+            : lang === 'uk'
             ? [
                 ['Оплата', `${PRICE_LABEL} через Stripe — картка, Apple Pay, Google Pay.`],
                 ['Дата народження', "Введіть ім'я та дату — свою або дитини."],
@@ -190,11 +207,13 @@ export default function Landing() {
 
       <section className="section" id="price">
         <div className="card price" data-reveal>
-          <p className="eyebrow">{tr(lang, 'Новогоднее предложение', 'Новорічна пропозиція')}</p>
+          <p className="eyebrow">{tr(lang, 'Новогоднее предложение', 'Новорічна пропозиція', 'Oferta noworoczna')}</p>
           <div className="price-value">{PRICE_LABEL}</div>
-          <p className="price-per">{tr(lang, 'за 2 персональных разбора', 'за 2 персональні розбори')}</p>
+          <p className="price-per">{tr(lang, 'за 2 персональных разбора', 'за 2 персональні розбори', 'za 2 osobiste analizy')}</p>
           <ul>
-            {(lang === 'uk'
+            {(lang === 'pl'
+              ? ['Analiza metodą Syucai', `Prognoza na ${YEAR} rok`, 'Analiza dla dziecka', 'PDF do pobrania i druku']
+              : lang === 'uk'
               ? ['Розбір за методикою Сюцай', `Прогноз на ${YEAR} рік`, 'Розбір для дитини', 'Завантаження в PDF і друк']
               : ['Разбор по методике Сюцай', `Прогноз на ${YEAR} год`, 'Разбор для ребёнка', 'Скачивание в PDF и печать']
             ).map((x) => (
@@ -202,29 +221,29 @@ export default function Landing() {
             ))}
           </ul>
           <PayButton />
-          <p className="small muted">{tr(lang, 'Безопасная оплата через Stripe', 'Безпечна оплата через Stripe')}</p>
+          <p className="small muted">{tr(lang, 'Безопасная оплата через Stripe', 'Безпечна оплата через Stripe', 'Bezpieczna płatność przez Stripe')}</p>
         </div>
       </section>
 
       <section className="section" id="route">
         <div className="section-head" data-reveal>
-          <p className="eyebrow">{tr(lang, 'Маршрут к цели', 'Маршрут до мети')} · {YEAR}</p>
-          <h2>{tr(lang, 'Знать свой код мало — нужен маршрут', 'Знати свій код замало — потрібен маршрут')}</h2>
+          <p className="eyebrow">{tr(lang, 'Маршрут к цели', 'Маршрут до мети', 'Droga do celu')} · {YEAR}</p>
+          <h2>{tr(lang, 'Знать свой код мало — нужен маршрут', 'Знати свій код замало — потрібен маршрут', 'Znać swój kod to za mało — potrzebna jest trasa')}</h2>
           <p className="muted">
             {tr(
               lang,
               'Персональный планер на год: ваша цель, 4 квартальных маяка и 12 месяцев конкретных шагов — с учётом вашего кода судьбы. До 25 страниц для печати.',
-              'Персональний планер на рік: ваша мета, 4 квартальні маяки та 12 місяців конкретних кроків — з урахуванням вашого коду долі. До 25 сторінок для друку.',
+              'Персональний планер на рік: ваша мета, 4 квартальні маяки та 12 місяців конкретних кроків — з урахуванням вашого коду долі. До 25 сторінок для друку.', 'Osobisty planer na rok: Twój cel, 4 punkty orientacyjne kwartałów i 12 miesięcy konkretnych kroków — z uwzględnieniem Twojego kodu przeznaczenia. Do 25 stron do druku.',
             )}
           </p>
         </div>
         <PlannerShowcase />
         <div className="center route-cta" data-reveal>
           <a className="btn btn-gold btn-lg" href="/plan">
-            {tr(lang, 'Как работает планер', 'Як працює планер')} · {PLANNER_PRICE}
+            {tr(lang, 'Как работает планер', 'Як працює планер', 'Jak działa planer')} · {PLANNER_PRICE}
           </a>
           <p className="small muted">
-            {tr(lang, `Сессия с коучем по плану на год стоит в среднем 250 €. Ваш планер — ${PLANNER_PRICE}, прямо сейчас.`, `Сесія з коучем щодо плану на рік коштує в середньому 250 €. Ваш планер — ${PLANNER_PRICE}, просто зараз.`)}
+            {tr(lang, `Сессия с коучем по плану на год стоит в среднем 250 €. Ваш планер — ${PLANNER_PRICE}, прямо сейчас.`, `Сесія з коучем щодо плану на рік коштує в середньому 250 €. Ваш планер — ${PLANNER_PRICE}, просто зараз.`, `Sesja z coachem dotycząca planu na rok kosztuje średnio 250 €. Twój planer — ${PLANNER_PRICE}, od razu.`)}
           </p>
         </div>
       </section>
@@ -233,7 +252,7 @@ export default function Landing() {
 
       <section className="section" id="faq">
         <div className="section-head" data-reveal>
-          <h2>{tr(lang, 'Вопросы', 'Питання')}</h2>
+          <h2>{tr(lang, 'Вопросы', 'Питання', 'Pytania')}</h2>
         </div>
         <div className="faq">
           {FAQ[lang].map(([q, a]) => (
@@ -246,21 +265,21 @@ export default function Landing() {
       </section>
 
       <footer className="footer">
-        <img src="/seal-256.png" alt="" width={56} height={56} />
-        <p>{tr(lang, 'Код судьбы', 'Код долі')} · Prediction &amp; Destiny</p>
+        <img src={lang === 'pl' ? '/seal-pl-256.png' : '/seal-256.png'} alt="" width={56} height={56} />
+        <p>{tr(lang, 'Код судьбы', 'Код долі', 'Kod przeznaczenia')} · Prediction &amp; Destiny</p>
         {lang === 'ru' ? (
           <p className="small">
             <a href="/otvety">Ответы на частые вопросы: 2027 год, план на год, предназначение, таланты ребёнка</a>
           </p>
         ) : null}
         <p className="small muted">
-          {tr(lang, 'Сервис носит информационно-развлекательный характер и не заменяет консультацию специалиста.', 'Сервіс має інформаційно-розважальний характер і не замінює консультацію фахівця.')}
+          {tr(lang, 'Сервис носит информационно-развлекательный характер и не заменяет консультацию специалиста.', 'Сервіс має інформаційно-розважальний характер і не замінює консультацію фахівця.', 'Serwis ma charakter informacyjno-rozrywkowy i nie zastępuje konsultacji ze specjalistą.')}
         </p>
       </footer>
 
       <div className={`sticky-cta no-print ${parallax > 520 && !nearPrice ? 'show' : ''}`}>
         <PayButton className="btn-block">
-          {tr(lang, 'Получить разбор', 'Отримати розбір')} · {PRICE_LABEL}
+          {tr(lang, 'Получить разбор', 'Отримати розбір', 'Zamów analizę')} · {PRICE_LABEL}
         </PayButton>
       </div>
     </main>

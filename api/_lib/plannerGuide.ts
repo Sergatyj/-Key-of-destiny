@@ -118,7 +118,57 @@ const UK: Guide = {
   millionHow: 'Дія (9) і праця (8) — «двигун», енергія (7) — «пальне», мета (4) — «пункт призначення», ваше «Я» (1) — «водій». Коли всі п\'ять на місці, енергія дії й праці йде просто в мету — і мета починає здійснюватися.',
 };
 
-export const guide = (lang: Lang): Guide => (lang === 'uk' ? UK : RU);
+const PL: Guide = {
+  howTo: [
+    ['1. Punkt docelowy', 'Główny cel roku według 4 pytań: czego chcę, kiedy (dokładna data), po co, co mi to da. Cel zapisany z datą naprawdę działa.'],
+    ['2. Mój kod', 'Twoja matryca z daty urodzenia: jakie cechy masz od urodzenia, a jakie trzeba wypracować. Stąd 2–3 główne nawyki na rok.'],
+    ['3. Mapa trasy', 'Planujemy od końca (grudzień jest na górze): najpierw rezultat na 31 grudnia, potem to, co ma być gotowe do końca listopada, października… i tak do stycznia. To planowanie wsteczne.'],
+    ['4. Sztormy', 'Z góry zapisane są główne przeszkody i to, co zrobisz, gdy się pojawią: „Jeśli…, to…”.'],
+    ['5. Miesiące', 'Na początku miesiąca — wynik miesiąca i 3–5 działań. W każdą niedzielę 20 minut: odhacz zrobione i wpisz zadania na tydzień. Na koniec miesiąca — podsumowanie.'],
+    ['6. Nawyki', 'Wybierz 2–3 nawyki (na przykład: zapisywanie celów, sport, jedno działanie dziennie w stronę celu) i odhaczaj je co wieczór w trackerze.'],
+  ],
+  ritualTitle: 'Rytuał kapitana · w każdą niedzielę, 20 minut',
+  ritual: '1. Odhacz, co udało się zrobić w tym tygodniu.   2. Porównaj to z wynikiem miesiąca.   3. Wybierz 3 główne działania na kolejny tydzień.   4. Wpisz je do kalendarza z konkretną godziną.   5. Podziękuj sobie za postęp.',
+  codeWhy: [
+    'Data urodzenia to Twój „zestaw startowy”. Są w niej cyfry dane Ci od urodzenia: te cechy przychodzą z łatwością. Są też cyfry, których w dacie nie ma: te cechy nie są wrodzone, trzeba je wypracować nawykami. To właśnie ich brak najczęściej przeszkadza w osiągnięciu celu.',
+    'Po co to wiedzieć: widzisz swoje mocne strony i 2–3 nawyki, których Ci brakuje. Wpisuj je do trackera w każdym miesiącu — a droga do celu roku będzie łatwiejsza.',
+  ],
+  codeNote: 'Puste pole to nie wyrok, lecz podpowiedź: nad czym pracować w tym roku.',
+  read: 'Puste pole — cechę trzeba wypracować.   Jedna cyfra — cecha jest.   Dwie i więcej — cecha jest wzmocniona, to Twoja mocna strona.',
+  moneyLine: 'Linia pieniędzy 1-4-7 (dolny rząd): „Ja — stawiam cel — szybko działam”. Gdy są w niej wszystkie trzy cyfry, łatwiej zamieniać pragnienia w rezultat i pieniądze.',
+  millionLine: 'Linia milionera 1-4-7 + 8-9 (dolny rząd i prawa kolumna): działanie (9) i praca (8) to „silnik”, energia (7) — „paliwo”, cel (4) — „punkt docelowy”, „Ja” (1) — „kierowca”.',
+  digits: {
+    1: ['„Ja”, strategia, umiejętność polegania na sobie i podejmowania decyzji', 'podejmuj decyzje na piśmie i z terminem; 30–40 minut dziennie na własny projekt'],
+    2: ['rozumienie, czego chcę; umiejętność dostrzegania możliwości', 'stałe pory snu, spacery bez telefonu, 3 główne zadania dziennie'],
+    3: ['analiza, wiedza, ciekawość nowego', 'ucz się w swojej dziedzinie i wyjaśniaj innym to, czego się uczysz'],
+    4: ['cele i planowanie — umiejętność zamiany pragnienia w plan', 'zapisuj cele według 4 pytań'],
+    5: ['komunikacja, kontakty, umiejętność dogadywania się', 'co tydzień nowe znajomości i rozmowy o tym, co robisz'],
+    6: ['doprowadzanie spraw do rezultatu, mentoring', 'pracuj w blokach po 25 minut i na koniec dnia zapisuj krótkie podsumowanie'],
+    7: ['energia i „impuls” — siła, by szybko działać', 'regularna aktywność fizyczna: sport, spacery, ruch'],
+    8: ['pracowitość, dbałość o szczegóły, porządek', 'budżet osobisty i „15 minut porządku” każdego dnia'],
+    9: ['działanie — nawyk robienia, a nie odkładania', 'każdego dnia jedno konkretne działanie w stronę celu, nawet małe'],
+  },
+  recipes: {
+    1: { n: 1, title: '„Ja”, oparcie w sobie', why: 'Bez jedynki czeka się na pozwolenie, radę lub „dogodny moment” i oddaje decyzje innym. Pieniądze nie przychodzą do tych, którzy nie decydują sami.', steps: ['Zapisuj każdą decyzję: co postanawiasz i do kiedy to zrobisz.', '30–40 minut dziennie — tylko na własny projekt, przed wszystkimi innymi sprawami.', 'Znajdź osobę, której raz w tygodniu zdajesz relację z tego, co zrobione.'], sign: 'sam(a) wyznaczasz terminy i dotrzymujesz słowa danego sobie.' },
+    2: { n: 2, title: 'rozumienie własnych pragnień', why: 'Bez dwójki trudno zrozumieć, czego naprawdę się chce, i łatwo żyć cudzymi celami.', steps: ['Stałe pory snu i spacery bez telefonu — cisza pomaga usłyszeć siebie.', 'Każdego ranka — 3 główne zadania dnia, nie więcej.', 'Raz w tygodniu odpowiadaj na piśmie: czego naprawdę chcę?'], sign: 'łatwo odróżniasz swoje pragnienia od narzuconych.' },
+    3: { n: 3, title: 'analiza i wiedza', why: 'Bez trójki decyzje zapadają „pod wpływem emocji”, a doświadczenie nie zamienia się w wiedzę.', steps: ['Ucz się w swojej dziedzinie: książka, kurs, mentor.', 'Wyjaśniaj innym to, czego się uczysz — tak wiedza się utrwala.', 'Przy każdym celu pytaj: „po co?” i „co mi to da?”.'], sign: 'umiesz wyjaśnić, dlaczego robisz to właśnie tak.' },
+    4: { n: 4, title: 'cele i planowanie', why: 'Bez czwórki pragnienia pozostają marzeniami: „chcę więcej pieniędzy” to nie cel. Bez punktu docelowego energia i praca idą w próżnię.', steps: ['Zapisz główny cel według 4 pytań: czego chcę, kiedy (dokładna data), po co, co mi to da.', 'Rozbij go na wyniki miesięcy — strona „Mapa trasy”.', 'W każdą niedzielę 20 minut: porównanie z planem i zadania na tydzień.'], sign: 'w każdej chwili umiesz podać swój cel, datę i wynik tego miesiąca.' },
+    5: { n: 5, title: 'komunikacja i kontakty', why: 'Bez piątki robi się wszystko w pojedynkę, a duże pieniądze prawie zawsze przychodzą przez ludzi.', steps: ['Co tydzień — nowe znajomości i rozmowy o tym, co robisz.', 'Raz w tygodniu — przegląd: które rozmowy przyniosły rezultat.', 'Proś o pomoc i polecenia — to normalne.'], sign: 'pojawiają się ludzie, którzy sami przyprowadzają klientów i możliwości.' },
+    6: { n: 6, title: 'doprowadzanie do rezultatu', why: 'Bez szóstki dużo się zaczyna, a mało kończy; rezultat jest „prawie gotowy”, ale nie przynosi owoców.', steps: ['Pracuj w blokach: 25 minut pracy, 5 minut odpoczynku.', 'Na koniec dnia — podsumowanie w 5–7 linijkach: co jest skończone.', 'Nie zaczynaj nowego, dopóki stare nie jest skończone.'], sign: 'lista „zaczęte” robi się krótsza, a „zrobione” — dłuższa.' },
+    7: { n: 7, title: 'energia, „impuls”', why: 'Bez siódemki cel jest, ale nie ma siły go realizować: lenistwo, zmęczenie, „zacznę od poniedziałku”. Siódemka to paliwo, na którym jedzie cały plan.', steps: ['Aktywność fizyczna co najmniej 3 razy w tygodniu: sport, bieganie, szybki marsz, pływanie.', 'Sen o stałej porze, woda, mniej ekranów wieczorem.', 'Najważniejsze zadanie dnia wykonuj w godzinach, gdy masz najwięcej sił.'], sign: 'po wysiłku pojawia się chęć do działania, a nie do leżenia na kanapie.' },
+    8: { n: 8, title: 'praca, szczegóły, porządek', why: 'Bez ósemki trudno dopracować rzeczy i utrzymać porządek w pieniądzach: dużo zaczęte, mało skończone, pieniądze „uciekają”.', steps: ['Prowadź budżet osobisty: wszystkie dochody i wydatki raz w tygodniu.', '„15 minut porządku” każdego dnia — biurko, poczta, dokumenty.', 'Dogłębnie opanuj jeden fach, za który ludzie płacą.'], sign: 'znasz swoje dochody i wydatki z całego miesiąca i kończysz to, co zaczęte.' },
+    9: { n: 9, title: 'działanie', why: 'Bez dziewiątki długo się myśli, przygotowuje i odkłada. Myśli nie przynoszą pieniędzy — przynoszą je działania.', steps: ['Każdego dnia jedno konkretne działanie w stronę celu, choćby na 15 minut.', 'Zasada dwóch minut: jeśli coś zajmuje mniej niż 2 minuty — zrób to od razu.', 'Odhaczaj działania w trackerze nawyków: nie przerywaj łańcucha.'], sign: 'w trackerze nie ma więcej niż dwóch pustych dni z rzędu.' },
+  },
+  rules: [
+    'Wypracowuj nie więcej niż 2–3 cyfry naraz — zacznij od linii pieniędzy.',
+    'Pierwsze zmiany — po 3–4 tygodniach, trwały nawyk — po 8–12 tygodniach.',
+    'Działa połączenie: nawyk + otoczenie + zdawanie komuś relacji.',
+    'Odhaczaj wybrane nawyki w trackerze w każdym miesiącu.',
+  ],
+  millionHow: 'Działanie (9) i praca (8) to „silnik”, energia (7) — „paliwo”, cel (4) — „punkt docelowy”, Twoje „Ja” (1) — „kierowca”. Gdy cała piątka jest na miejscu, energia działania i pracy płynie prosto do celu — i cel zaczyna się spełniać.',
+};
+
+export const guide = (lang: Lang): Guide => (lang === 'uk' ? UK : lang === 'pl' ? PL : RU);
 
 /** Приоритет привычек: сначала 4 и 7, потом недостающие цифры линии миллионера, потом остальные. */
 export function priorityDigits(missing: number[]): number[] {

@@ -36,7 +36,7 @@ export default route(
           await setCounters(fresh, { used: fresh.used }).catch(() => {});
           throw new HttpError(503, 'Сервис временно перегружен. Планер не списан — попробуйте через минуту.');
         }
-        body_ = basePlanner(input, calc);
+        body_ = basePlanner(input, calc, lang);
         source = 'base';
       }
       const planner: Planner = { id: randomUUID(), lang, input, calc, year: calc.targetYear, ...body_, generatedAt: new Date().toISOString(), source };
