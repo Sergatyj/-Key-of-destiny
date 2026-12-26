@@ -10,6 +10,18 @@ function getClient(): Anthropic {
   return client;
 }
 
+// Имя автора методики не должно попасть в документ покупателя, даже если ИИ вспомнит его сам.
+const AUTHOR = /капуст[иі]н|kapustin/i;
+
+/** Убирает из ответа предложения с именем автора. Если это имя самого покупателя — ничего не трогает. */
+export function withoutAuthor(v: unknown, input: string): unknown {
+  if (AUTHOR.test(input)) return v;
+  if (typeof v === 'string') return AUTHOR.test(v) ? v.split(/(?<=[.!?…])\s+/).filter((s) => !AUTHOR.test(s)).join(' ') : v;
+  if (Array.isArray(v)) return v.map((x) => withoutAuthor(x, input)).filter((x) => x !== '');
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, withoutAuthor(x, input)]));
+  return v;
+}
+
 export const MODEL = process.env.CLAUDE_MODEL || 'claude-opus-5-5';
 
 type Effort = 'low' | 'medium' | 'high';
@@ -39,5 +51,5 @@ export async function generateJson<T>(opts: {
   if (msg.stop_reason === 'refusal') throw new Error('Claude отклонил запрос');
   if (msg.stop_reason === 'max_tokens') throw new Error('Ответ Claude обрезан по max_tokens');
   const text = msg.content.map((b) => (b.type === 'text' ? b.text : '')).join('');
-  return opts.zod.parse(JSON.parse(text));
+  return opts.zod.parse(withoutAuthor(JSON.parse(text), opts.user));
 }
