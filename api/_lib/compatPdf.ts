@@ -4,7 +4,7 @@ import { TONE_TEXT, type Compat, type PairTone } from '../../shared/compat.js';
 import { formatDateRu } from '../../shared/suicai.js';
 import { tables } from '../../shared/tables.js';
 import { pdfLang, quote, setPdfLang } from './i18n.js';
-import { DARK, GOLD, INK, pageBackground, renderDoc, sealFor } from './pdf.js';
+import { sectionBody, DARK, GOLD, INK, pageBackground, renderDoc, sealFor } from './pdf.js';
 
 const TONE_COLOR: Record<PairTone, string> = { harmony: '#4f7a3a', mirror: '#6a5a9a', good: '#7a8a2a', work: '#9a7328', tension: '#a5532f' };
 
@@ -57,22 +57,22 @@ export function buildCompatDoc(c: Compat): TDocumentDefinitions {
     { text: c.intro, fontSize: 10.5, lineHeight: 1.4, color: INK, alignment: 'justify', margin: [0, 0, 0, 4] },
   ];
 
-  const h = (text: string): Content => ({
+  // Заголовок держится вместе с тем, что идёт сразу под ним: не остаётся внизу страницы один.
+  const h = (text: string, ...body: Content[]): Content => ({
     stack: [
       { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 495, y2: 0, lineWidth: 0.6, lineColor: GOLD }], margin: [0, 12, 0, 8] },
       { text: [{ text: '◆  ', color: GOLD }, { text }], font: 'Cormorant', bold: true, fontSize: 17, color: DARK, margin: [0, 0, 0, 6] },
+      ...body,
     ],
     unbreakable: true,
   });
 
   c.sections.forEach((s) => {
-    content.push(h(s.title));
-    s.paragraphs.forEach((p) => content.push({ text: p, fontSize: 10.5, lineHeight: 1.4, color: INK, alignment: 'justify', margin: [0, 0, 0, 6] }));
-    if (s.bullets?.length) content.push({ ul: s.bullets, fontSize: 10.5, lineHeight: 1.3, color: INK, markerColor: GOLD, margin: [6, 0, 0, 6] } as Content);
+    const [first, ...rest] = sectionBody(s);
+    content.push(h(s.title, ...(first ? [first] : [])), ...rest);
   });
 
-  content.push(h(L(`${k.targetYear} год по сезонам`, `${k.targetYear} рік за сезонами`, `${k.targetYear} rok według pór roku`)));
-  content.push({
+  content.push(h(L(`${k.targetYear} год по сезонам`, `${k.targetYear} рік за сезонами`, `${k.targetYear} rok według pór roku`), {
     table: {
       widths: [70, '*'],
       body: c.seasons.map((s) => [
@@ -81,10 +81,9 @@ export function buildCompatDoc(c: Compat): TDocumentDefinitions {
       ]),
     },
     layout: { hLineColor: () => '#c9b48a', vLineWidth: () => 0, hLineWidth: (i: number) => (i === 0 ? 0 : 0.4), paddingTop: () => 5, paddingBottom: () => 5 },
-  });
+  }));
 
-  content.push(h(L('Периоды вашей пары: 9 лет вперёд', 'Періоди вашої пари: 9 років уперед', 'Okresy Waszego związku: 9 lat naprzód')));
-  content.push({
+  const periodsHead: [string, Content] = [L('Периоды вашей пары: 9 лет вперёд', 'Періоди вашої пари: 9 років уперед', 'Okresy Waszego związku: 9 lat naprzód'), {
     text: L(
       'Зелёный — гармоничный период, золотой — рабочий, терракотовый — время для внимания и бережности друг к другу.',
       'Зелений — гармонійний період, золотий — робочий, теракотовий — час для уваги й дбайливості одне до одного.', 'Zielony — okres harmonii, złoty — okres pracy nad związkiem, terakotowy — czas uważności i wzajemnej troski.',
@@ -92,10 +91,10 @@ export function buildCompatDoc(c: Compat): TDocumentDefinitions {
     fontSize: 8.5,
     color: GOLD,
     margin: [0, 0, 0, 6],
-  });
+  }];
   c.periods.forEach((p, i) => {
     const tone = k.periods[i]?.tone ?? 'work';
-    content.push({
+    const row = {
       table: {
         widths: [46, '*'],
         body: [
@@ -126,7 +125,8 @@ export function buildCompatDoc(c: Compat): TDocumentDefinitions {
       },
       margin: [0, 0, 0, 6],
       unbreakable: true,
-    } as Content);
+    } as Content;
+    content.push(i === 0 ? h(periodsHead[0], periodsHead[1], row) : row);
   });
 
   content.push({

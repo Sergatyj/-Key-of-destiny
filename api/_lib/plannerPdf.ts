@@ -15,6 +15,8 @@ const ACCENT = '#7a5716'; // подписи разделов — тёмное з
 
 const h1 = (text: string, extra: Record<string, unknown> = {}): Content => ({ text, font: 'Cormorant', bold: true, fontSize: 28, color: DARK, ...extra }) as Content;
 const h2 = (text: string): Content => ({ text, font: 'Cormorant', bold: true, fontSize: 19, color: ACCENT, margin: [0, 12, 0, 4] });
+/** Подзаголовок вместе с первым пунктом под ним: не остаётся внизу страницы один. */
+const headed = (text: string, items: Content[]): Content[] => [{ stack: [h2(text), ...items.slice(0, 1)], unbreakable: true }, ...items.slice(1)];
 const label = (text: string, m: [number, number, number, number] = [0, 10, 0, 3]): Content => ({ text: text.toUpperCase(), fontSize: 9, bold: true, color: ACCENT, characterSpacing: 1, margin: m });
 const para = (text: string, extra: Record<string, unknown> = {}): Content => ({ text, fontSize: 11, lineHeight: 1.38, color: INK, ...extra }) as Content;
 const rule = (m: [number, number, number, number] = [0, 8, 0, 8]): Content => ({ canvas: [{ type: 'line', x1: 0, y1: 0, x2: W, y2: 0, lineWidth: 0.6, lineColor: GOLD }], margin: m });
@@ -260,8 +262,7 @@ export function buildPlannerDoc(p: Planner): TDocumentDefinitions {
   // 4. Препятствия и ритуал
   c.push(h1(t('Шторма на пути'), { pageBreak: 'before' }), para(t('Метод WOOP: заранее назвать препятствие и решить, что вы сделаете, когда оно появится. Так срыв превращается в план.'), { color: ACCENT, fontSize: 10.5 }), rule());
   p.obstacles.forEach((o) => c.push(box(o.obstacle, [para(o.ifThen, { fontSize: 9.5, lineHeight: 1.3 })])));
-  c.push(h2(t('Еженедельный ритуал капитана · 20 минут')));
-  p.weeklyRitual.forEach((r) => c.push(checkbox(r)));
+  c.push(...headed(t('Еженедельный ритуал капитана · 20 минут'), p.weeklyRitual.map((r) => checkbox(r))));
   c.push({ text: quote(p.affirmation), font: 'Cormorant', bold: true, italics: true, fontSize: 16, color: GOLD, alignment: 'center', margin: [0, 14, 0, 0] });
 
   // Пример заполнения под нишу человека — «рукописным» синим цветом, как ручкой.
@@ -309,8 +310,7 @@ export function buildPlannerDoc(p: Planner): TDocumentDefinitions {
         hand(`${e.review.blocked} ${e.review.change}`),
         { text: [{ text: t('Прогресс к цели: '), fontSize: 9.5, color: INK }, { text: e.review.progress, italics: true, color: PEN, fontSize: 10.5 }], margin: [0, 6, 0, 0] },
       ]),
-      h2(t('Советы для вашей сферы')),
-      ...e.tips.map(checkbox),
+      ...headed(t('Советы для вашей сферы'), e.tips.map((x) => checkbox(x))),
     );
   }
 

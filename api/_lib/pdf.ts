@@ -68,6 +68,15 @@ function matrix(r: Report): Content {
   };
 }
 
+/** Абзацы и список раздела. */
+export function sectionBody(s: { paragraphs: string[]; bullets?: string[] }): Content[] {
+  const out: Content[] = s.paragraphs.map((p) => ({ text: p, fontSize: 10.5, lineHeight: 1.4, color: INK, alignment: 'justify', margin: [0, 0, 0, 6] }));
+  if (s.bullets?.length) {
+    out.push({ ul: s.bullets.map((b) => ({ text: b, margin: [0, 0, 0, 3] })), fontSize: 10.5, lineHeight: 1.3, color: INK, markerColor: GOLD, margin: [6, 0, 0, 6] } as Content);
+  }
+  return out;
+}
+
 export function buildDoc(r: Report): TDocumentDefinitions {
   setPdfLang(r.lang);
   const { CONSCIOUSNESS, MISSION, PERSONAL_YEAR } = tables(pdfLang());
@@ -113,17 +122,17 @@ export function buildDoc(r: Report): TDocumentDefinitions {
   ];
 
   r.sections.forEach((s) => {
+    const [first, ...rest] = sectionBody(s);
+    // Заголовок и первый абзац — одним блоком, чтобы заголовок не оставался внизу страницы без текста.
     content.push({
       stack: [
         { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 495, y2: 0, lineWidth: 0.6, lineColor: GOLD }], margin: [0, 14, 0, 8] },
         { text: [{ text: '◆  ', color: GOLD }, { text: s.title }], font: 'Cormorant', bold: true, fontSize: 17, color: DARK, margin: [0, 0, 0, 6] },
+        ...(first ? [first] : []),
       ],
       unbreakable: true,
     });
-    s.paragraphs.forEach((p) => content.push({ text: p, fontSize: 10.5, lineHeight: 1.4, color: INK, alignment: 'justify', margin: [0, 0, 0, 6] }));
-    if (s.bullets?.length) {
-      content.push({ ul: s.bullets.map((b) => ({ text: b, margin: [0, 0, 0, 3] })), fontSize: 10.5, lineHeight: 1.3, color: INK, markerColor: GOLD, margin: [6, 0, 0, 6] } as Content);
-    }
+    content.push(...rest);
   });
 
   content.push(
